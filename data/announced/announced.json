@@ -1,6 +1,6 @@
 {
  "about": "Announced dates and results for current and upcoming editions, checked by hand against the cited source. app.js and check-catalog.mjs merge `editions` into the festival with that id (same year: fields added; new year: edition added), and add `films`. An edition with `off` says the year's edition is not being held. Never add a date or result that the source does not state.",
- "checked": "2026-11-27",
+ "checked": "2026-11-29",
  "editions": {
   "iffi": [
    {
@@ -412,9 +412,15 @@
      "Marie-Clémentine Dusabejambo"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Special Mention",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "Rwanda, Gabon, France, Norway"
   },
@@ -473,9 +479,16 @@
      "Rafiki Fariala"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Best Director",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/",
+     "Rafiki Fariala"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "Central African Republic, France, Democratic Republic of the Congo, Italy"
   },
@@ -530,9 +543,21 @@
      "Rami Kodeih"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Best Actress",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/",
+     "Maria Nakuzi"
+    ],
+    [
+     "Best Actress",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/",
+     "Rym Mroué"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "Lebanon, Brazil"
   },
@@ -549,9 +574,15 @@
      "Auguste Bernard Kouemo Yanghu"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Étoile d'Or",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "Cameroon, France, Belgium, Benin, Saudi Arabia, Qatar"
   },
@@ -568,9 +599,16 @@
      "Gessica Généus"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Best Actor",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/",
+     "Béonard Monteau"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "France, Haiti, Belgium, Luxembourg, Canada"
   },
@@ -606,9 +644,15 @@
      "Fernanda Tovar"
     ]
    ],
-   "awards": [],
+   "awards": [
+    [
+     "Jury Prize",
+     "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
+    ]
+   ],
    "sources": [
-    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
+    "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf",
+    "https://fr.le360.ma/culture/fifm-2026-house-of-the-wind-decroche-letoile-dor-voici-le-palmares-complet-de-la-23eme-edition_4DEK3IVTKJEHBKE4UTZQ4Z7OVI/"
    ],
    "country": "Mexico, Spain, France"
   },
