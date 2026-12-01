@@ -1,0 +1,23 @@
+# Weekly list of festival dates and results that only a hand check can fill (data/announced is never auto-filled,
+# so no date is invented). Keeps one open issue current, and closes it when nothing is due.
+name: due-check
+on:
+  schedule: [{ cron: '29 6 * * 1' }]   # Mondays 06:29 UTC
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Festival dates and results to check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Update the checklist issue
+        run: |
+          node check-catalog.mjs --due | tail -n +2 > due.md
+          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ ! -s due.md ]; then [ -z "$issue" ] || gh issue close "$issue" --comment "Nothing due this week."; exit 0; fi
+          if [ -n "$issue" ]; then gh issue edit "$issue" --body-file due.md; else gh issue create --title "$TITLE" --body-file due.md; fi

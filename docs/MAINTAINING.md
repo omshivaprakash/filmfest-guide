@@ -66,7 +66,7 @@ The shared workflow:
 2. stops quietly if nothing in `data/<name>/` changed;
 3. otherwise stamps `data/<name>/sync.json` with the time and record count (`tools/mark-synced.py`), runs `node --check app.js && node check-catalog.mjs`, and commits and pushes as omshivaprakash, so the site updates itself.
 
-Runs share one concurrency group, so two extractors never push at the same time. If a run fails, nothing is committed and the site keeps the last good data; the workflow's log in the Actions tab says which source failed. Any workflow can also be started by hand from **Actions → the workflow → Run workflow**.
+Each extractor has its own concurrency group, and a push that loses a race rebases and retries, so extractors never block one another. If a run fails, nothing is committed and the site keeps the last good data; the workflow's log in the Actions tab says which source failed. Any workflow can also be started by hand from **Actions → the workflow → Run workflow**.
 
 **Data freshness.** The root `sync.json` lists every source with its `label` and `schedule`, and the home page's Data freshness panel reads it. A scheduled extractor adds a row `{ "id": "<name>", "label": "…", "schedule": "weekly" }` and leaves out `updated`, which comes from `data/<name>/sync.json`. Hand-run importers (the festival catalogues) carry `updated` and `records` in the root file; update them when you rerun one.
 
@@ -78,8 +78,13 @@ Runs share one concurrency group, so two extractors never push at the same time.
 | [world-editions](../tools/extractors/world-editions/README.md) | Wikidata (editions, award winners and nominees) | `world-editions.yml` | Mondays 04:17 |
 | [big-five](../tools/extractors/big-five/README.md) | Wikidata and Wikipedia (Cannes, Venice, Berlin, Toronto, Sundance: editions, line-ups, winners) | `big-five.yml` | Mondays 04:47 |
 | [enrich](../tools/extractors/enrich/README.md) | Wikidata, Wikipedia (FIAPF article, other-language intros), Wikimedia Commons | `enrich.yml` | 2nd of each month 04:41 |
+| award-impact | Wikidata (P166, P1411 for guide winners) | `award-impact.yml` | Wednesdays 05:41 |
 
 Pick a schedule that matches how often the source changes: daily during a festival's programme announcements, weekly for Wikidata, monthly for archives that rarely change. Spread start times so runs do not all start at once.
+
+**Hand-checked dates and results.** `data/announced/announced.json` is never filled automatically, so no date is invented. Every Monday at 06:29 UTC `due-check.yml` runs `node check-catalog.mjs --due` and keeps one open issue, *Festival dates and results to check*, listing guide festivals likely to start within 60 days without confirmed dates and festivals that ended in the last 45 days with no winners on record. It closes the issue when nothing is due.
+
+**The home page needs no rebuild.** On now, next and just-ended strips, the calendar and every count are worked out in the browser from today's date and the current data on each visit, and every data commit redeploys GitHub Pages.
 
 ---
 
