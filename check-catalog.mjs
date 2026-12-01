@@ -89,3 +89,24 @@ assert.equal(on({ month: 'December', editions: [{ year: 2026, off: 'postponed' }
 const impact = JSON.parse(readFileSync(new URL('./data/award-impact/impact.json', import.meta.url)));
 for (const [qid, record] of Object.entries(impact.films)) assert.ok(/^Q\d+$/.test(qid) && [...record.won, ...record.nominated].every(([name, award, year]) => name && /^Q\d+$/.test(award) && (year === null || Number.isInteger(year))), `award impact ${qid}`);
 console.log(`Validated ${films.length} films across ${festivals.length} festivals (${shardList.length} shards), plus ${worldFestivals.length} hand-listed and ${world.length} world festivals from Wikidata.`);
+
+// node check-catalog.mjs --due: guide festivals whose announced dates or results are due a hand check (data/announced).
+// The weekly due-check workflow posts this list as an issue; nothing here is filled in automatically.
+if (process.argv[2] === '--due') {
+  const today = new Date(), day = 864e5;
+  const handMonth = new Map(hand.map(record => [record.id, record.month]));
+  const won = new Set(films.filter(film => film.awards?.length).map(film => `${film.festival} ${film.year}`));
+  const soon = [], results = [];
+  for (const record of [...festivals, ...worldFestivals]) {
+    const when = festivalWhen({ month: handMonth.get(record.id), ...record }, today);
+    const name = record.short || record.name;
+    if (!when?.sure && when?.start && ((when.status === 'next' && when.start - today < 60 * day) || when.status === 'month')) soon.push(`- [ ] **${name}** (\`${record.id}\`): ${when.text}`);
+    const year = when?.end?.getFullYear();
+    if (when?.sure && when.status === 'over' && today - when.end < 45 * day && festivals.includes(record) && !won.has(`${record.id} ${year}`)) results.push(`- [ ] **${name}** (\`${record.id}\`): ${when.text}, no ${year} winners on record`);
+  }
+  console.log(soon.length + results.length ? [
+    `Checked ${today.toISOString().slice(0, 10)}. Add what is announced to \`data/announced/announced.json\` with a source link; leave it out if no source says it.`,
+    soon.length && `### Dates not confirmed, likely within 60 days\n${soon.join('\n')}`,
+    results.length && `### Ended recently, winners missing\n${results.join('\n')}`,
+  ].filter(Boolean).join('\n\n') : '');
+}
