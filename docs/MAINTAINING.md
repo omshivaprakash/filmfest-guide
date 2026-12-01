@@ -82,7 +82,7 @@ Each extractor has its own concurrency group, and a push that loses a race rebas
 
 Pick a schedule that matches how often the source changes: daily during a festival's programme announcements, weekly for Wikidata, monthly for archives that rarely change. Spread start times so runs do not all start at once.
 
-**Hand-checked dates and results.** `data/announced/announced.json` is never filled automatically, so no date is invented. Every Monday at 06:29 UTC `due-check.yml` runs `node check-catalog.mjs --due` and keeps one open issue, *Festival dates and results to check*, listing guide festivals likely to start within 60 days without confirmed dates and festivals that ended in the last 45 days with no winners on record. It closes the issue when nothing is due.
+**Hand-checked dates and results.** `data/announced/announced.json` is never filled automatically, so no date is invented. Every day at 06:29 UTC `due-check.yml` runs `node check-catalog.mjs --due` and keeps one open issue, *Festival dates and results to check*, listing guide festivals likely to start within 60 days without confirmed dates and festivals that ended in the last 45 days with no winners on record, plus any extractor whose last scheduled refresh failed. It closes the issue when nothing is due.
 
 **The home page needs no rebuild.** On now, next and just-ended strips, the calendar and every count are worked out in the browser from today's date and the current data on each visit, and every data commit redeploys GitHub Pages.
 
