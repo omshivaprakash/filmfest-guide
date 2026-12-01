@@ -84,6 +84,8 @@ Pick a schedule that matches how often the source changes: daily during a festiv
 
 **Hand-checked dates and results.** `data/announced/announced.json` is never filled automatically, so no date is invented. Every day at 06:29 UTC `due-check.yml` runs `node check-catalog.mjs --due` and keeps one open issue, *Festival dates and results to check*, listing guide festivals likely to start within 60 days without confirmed dates and festivals that ended in the last 45 days with no winners on record, plus any extractor whose last scheduled refresh failed. It closes the issue when nothing is due.
 
+**Link preview card.** `assets/og.jpg` shows the number of guide festivals. Every Tuesday at 07:07 UTC `og-card.yml` runs `node tools/og-card.mjs --if-changed`, which redraws the card from fresh desktop and phone screenshots only when that number changed, and bumps `og.jpg?v=` in `index.html` so social sites fetch the new card. Run it without `--if-changed` to redraw anyway.
+
 **The home page needs no rebuild.** On now, next and just-ended strips, the calendar and every count are worked out in the browser from today's date and the current data on each visit, and every data commit redeploys GitHub Pages.
 
 ---
