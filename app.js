@@ -159,7 +159,7 @@ async function start() {
   const formats = [...unique(films.map(film => film.format)).filter(format => format !== UNLISTED).sort(), ON_YOUTUBE];
   const orderedFilms = [...films].sort((a, b) => Number(Boolean(b.artwork)) - Number(Boolean(a.artwork)));
   const filmsIn = (id, year) => films.filter(film => film.festival === id && (!year || film.year === year));
-  const editionLabel = event => [event.number && `${event.number} edition`, [event.dates, event.year].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  const editionLabel = event => [event.number && `${event.number} edition`, [event.dates, !/\d{4}/.test(event.dates) && event.year].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   // Calendar (calendar.js): guide festivals by their edition dates, world festivals by their usual month.
   const handMonth = new Map(allHand.map(record => [record.id, record.month]));
   let calendar;

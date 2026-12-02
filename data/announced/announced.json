@@ -1,6 +1,6 @@
 {
- "about": "Announced dates and results for current and upcoming editions, checked by hand against the cited source. app.js and check-catalog.mjs merge `editions` into the festival with that id (same year: fields added; new year: edition added), and add `films`. An edition with `off` says the year's edition is not being held. Never add a date or result that the source does not state.",
- "checked": "2026-11-29",
+ "about": "Announced dates and results for current and upcoming editions, plus past editions and winners that no extractor reaches (e.g. Chennai after 2015), checked by hand against the cited source. app.js and check-catalog.mjs merge `editions` into the festival with that id (same year: fields added; new year: edition added), and add `films`. An edition with `off` says the year's edition is not being held. Never add a date or result that the source does not state.",
+ "checked": "2026-12-02",
  "editions": {
   "iffi": [
    {
@@ -134,6 +134,67 @@
     "year": 2026,
     "off": "postponed to late 2027",
     "source": "https://www.screendaily.com/news/red-sea-international-film-festival-postponed-until-2027/5220602.article"
+   }
+  ],
+  "ciff-chennai": [
+   {
+    "year": 2025,
+    "number": "23rd",
+    "dates": "11–18 December",
+    "source": "https://thesica.in/chennai-international-film-festival-2025/"
+   },
+   {
+    "year": 2024,
+    "number": "22nd",
+    "dates": "12–19 December",
+    "source": "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+   },
+   {
+    "year": 2023,
+    "number": "21st",
+    "dates": "14–21 December",
+    "source": "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   },
+   {
+    "year": 2022,
+    "number": "20th",
+    "dates": "15–22 December",
+    "source": "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   },
+   {
+    "year": 2021,
+    "number": "19th",
+    "dates": "30 December 2021 – 6 January 2022",
+    "source": "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+   },
+   {
+    "year": 2020,
+    "number": "18th",
+    "dates": "18–25 February 2021 (moved from December 2020)",
+    "source": "https://www.thenewsminute.com/article/chennai-international-film-festival-opens-over-90-films-be-screened-143796"
+   },
+   {
+    "year": 2019,
+    "number": "17th",
+    "dates": "12–19 December",
+    "source": "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   },
+   {
+    "year": 2018,
+    "number": "16th",
+    "dates": "13–20 December",
+    "source": "https://silverscreenindia.com/news/films-to-look-out-for-at-this-years-chennai-international-film-festival/"
+   },
+   {
+    "year": 2017,
+    "number": "15th",
+    "source": "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+   },
+   {
+    "year": 2016,
+    "number": "14th",
+    "dates": "5–12 January 2017 (moved from 15–22 December 2016)",
+    "source": "https://www.dtnext.in/city/2016/12/08/chennai-international-film-festival-postponed-to-january-5"
    }
   ]
  },
@@ -1697,6 +1758,936 @@
     "https://marrakech-festival.com/wp-content/uploads/2026/11/FIFM26_-_CP_SELECTION_OFFICIELLE_ENG_c.pdf"
    ],
    "country": "Netherlands, Belgium"
+  },
+  {
+   "id": "ann-ciff-chennai-2017-oru-kidayin-karunai-manu",
+   "title": "Oru Kidayin Karunai Manu",
+   "festival": "ciff-chennai",
+   "year": 2017,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Suresh Sangaiah"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+    ]
+   ],
+   "sources": [
+    "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2017-vikram-vedha",
+   "title": "Vikram Vedha",
+   "festival": "ciff-chennai",
+   "year": 2017,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Pushkar–Gayathri"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Tamil Feature Film",
+     "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+    ]
+   ],
+   "sources": [
+    "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2017-maanagaram",
+   "title": "Maanagaram",
+   "festival": "ciff-chennai",
+   "year": 2017,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Lokesh Kanagaraj"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+    ]
+   ],
+   "sources": [
+    "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2017-kurangu-bommai",
+   "title": "Kurangu Bommai",
+   "festival": "ciff-chennai",
+   "year": 2017,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Nithilan Swaminathan"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Mention",
+     "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm",
+     "Bharathiraja"
+    ]
+   ],
+   "sources": [
+    "https://www.nowrunning.com/vijay-sethupathi-wins-amitabh-bachchan-youth-icon-award/138830/story.htm"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2018-pariyerum-perumal",
+   "title": "Pariyerum Perumal",
+   "festival": "ciff-chennai",
+   "year": 2018,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Mari Selvaraj"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/"
+    ]
+   ],
+   "sources": [
+    "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2018-96",
+   "title": "96",
+   "festival": "ciff-chennai",
+   "year": 2018,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Premkumar"
+    ]
+   ],
+   "awards": [
+    [
+     "Runner-up",
+     "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/"
+    ]
+   ],
+   "sources": [
+    "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2018-vada-chennai",
+   "title": "Vada Chennai",
+   "festival": "ciff-chennai",
+   "year": 2018,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vetrimaaran"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/",
+     "Vetrimaaran"
+    ]
+   ],
+   "sources": [
+    "https://newstodaynet.com/2018/12/21/ciff-pariyerum-perumal-adjudged-the-best/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-oththa-seruppu-size-7",
+   "title": "Oththa Seruppu Size 7",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "R. Parthiepan"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-bakrid",
+   "title": "Bakrid",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Jagadeesan Subu"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Film (shared)",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-sillu-karuppatti",
+   "title": "Sillu Karuppatti",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Halitha Shameem"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Film (shared)",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-asuran",
+   "title": "Asuran",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vetrimaaran"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-ratchasan",
+   "title": "Ratchasan",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Ramkumar"
+    ]
+   ],
+   "awards": [
+    [
+     "Amitabh Bachchan Award for Youth Icon",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2019-jiivi",
+   "title": "Jiivi",
+   "festival": "ciff-chennai",
+   "year": 2019,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "V. J. Gopinath"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Certificate of Recognition",
+     "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+    ]
+   ],
+   "sources": [
+    "https://www.moviecrow.com/News/25385/ciff-2019-oththa-seruppu-size-7-asuran-ratchasan-bakrid-jiivi-sillu-karuppatti-win-awards-at-17th-chennai-international-film-festival"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2020-endravadhu-oru-naal",
+   "title": "Endravadhu Oru Naal",
+   "festival": "ciff-chennai",
+   "year": 2020,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vetri Duraisamy"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278"
+    ],
+    [
+     "Special Jury Award",
+     "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278",
+     "Shanmuga Sundaram"
+    ]
+   ],
+   "sources": [
+    "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2020-chiyangal",
+   "title": "Chiyangal",
+   "festival": "ciff-chennai",
+   "year": 2020,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vaigarai Balan"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Tamil Feature Film",
+     "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278"
+    ]
+   ],
+   "sources": [
+    "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2020-ka-pae-ranasingam",
+   "title": "Ka Pae Ranasingam",
+   "festival": "ciff-chennai",
+   "year": 2020,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Special Mention",
+     "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278",
+     "Aishwarya Rajesh"
+    ]
+   ],
+   "sources": [
+    "https://www.thenewsminute.com/article/chennai-international-film-festival-endravadhu-oru-naal-wins-best-tamil-film-144278"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2021-sivaranjani-and-two-other-women",
+   "title": "Sivaranjani and Two Other Women",
+   "festival": "ciff-chennai",
+   "year": 2021,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vasanth"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+    ],
+    [
+     "Special Jury Award",
+     "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note",
+     "Lakshmi Priya"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2021-seththumaan",
+   "title": "Seththumaan",
+   "festival": "ciff-chennai",
+   "year": 2021,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Thamizh"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Prize (shared)",
+     "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2021-thaen",
+   "title": "Thaen",
+   "festival": "ciff-chennai",
+   "year": 2021,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Ganesh Vinayak"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Prize (shared)",
+     "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/19th-chennai-film-festival-ends-on-a-high-note"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2022-kida",
+   "title": "Kida",
+   "festival": "ciff-chennai",
+   "year": 2022,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Ra Venkat"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Feature Film",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+    ],
+    [
+     "Best Actor (shared)",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film",
+     "Poo Ramu"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2022-kasada-thapara",
+   "title": "Kasada Thapara",
+   "festival": "ciff-chennai",
+   "year": 2022,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Chimbudevan"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Film",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2022-maamanithan",
+   "title": "Maamanithan",
+   "festival": "ciff-chennai",
+   "year": 2022,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Seenu Ramasamy"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Actor (shared)",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film",
+     "Vijay Sethupathi"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2022-gargi",
+   "title": "Gargi",
+   "festival": "ciff-chennai",
+   "year": 2022,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Best Actress",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film",
+     "Sai Pallavi"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2022-iravin-nizhal",
+   "title": "Iravin Nizhal",
+   "festival": "ciff-chennai",
+   "year": 2022,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "R. Parthiban"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film",
+     "R. Parthiban"
+    ],
+    [
+     "Best Cinematographer",
+     "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film",
+     "Arthur A. Wilson"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/20th-ciff-vjs-bags-best-actor-award-kida-for-best-feature-film"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2023-ayodhi",
+   "title": "Ayodhi",
+   "festival": "ciff-chennai",
+   "year": 2023,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Manthira Moorthy"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Film",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+    ],
+    [
+     "Best Actress",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award",
+     "Preethi Asrani"
+    ]
+   ],
+   "sources": [
+    "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2023-udanpaal",
+   "title": "Udanpaal",
+   "festival": "ciff-chennai",
+   "year": 2023,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Karthik Seenivasan"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Tamil Film",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+    ]
+   ],
+   "sources": [
+    "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2023-maamannan",
+   "title": "Maamannan",
+   "festival": "ciff-chennai",
+   "year": 2023,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Mari Selvaraj"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Actor",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award",
+     "Vadivelu"
+    ],
+    [
+     "Best Audiographer",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+    ]
+   ],
+   "sources": [
+    "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2023-viduthalai",
+   "title": "Viduthalai",
+   "festival": "ciff-chennai",
+   "year": 2023,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Vetrimaaran"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award",
+     "Vetrimaaran"
+    ]
+   ],
+   "sources": [
+    "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2023-libertate",
+   "title": "Libertate",
+   "festival": "ciff-chennai",
+   "year": 2023,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "World Cinema · Best Film",
+     "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+    ]
+   ],
+   "sources": [
+    "https://www.inkl.com/news/21st-chennai-international-film-festival-vadivelu-receives-best-actor-award"
+   ],
+   "country": "Romania"
+  },
+  {
+   "id": "ann-ciff-chennai-2024-amaran",
+   "title": "Amaran",
+   "festival": "ciff-chennai",
+   "year": 2024,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Rajkumar Periasamy"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Film",
+     "https://www.newsx.com/entertainment/22nd-chennai-international-film-festival-vijay-sethupathi-and-sai-pallavi-win-best-actor-and-actress-awards-plus-more-full-list-here/"
+    ],
+    [
+     "Best Actress",
+     "https://www.newsx.com/entertainment/22nd-chennai-international-film-festival-vijay-sethupathi-and-sai-pallavi-win-best-actor-and-actress-awards-plus-more-full-list-here/",
+     "Sai Pallavi"
+    ]
+   ],
+   "sources": [
+    "https://www.newsx.com/entertainment/22nd-chennai-international-film-festival-vijay-sethupathi-and-sai-pallavi-win-best-actor-and-actress-awards-plus-more-full-list-here/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2024-lubber-pandhu",
+   "title": "Lubber Pandhu",
+   "festival": "ciff-chennai",
+   "year": 2024,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Tamizharasan Pachamuthu"
+    ]
+   ],
+   "awards": [
+    [
+     "Second Best Film",
+     "https://www.newsx.com/entertainment/22nd-chennai-international-film-festival-vijay-sethupathi-and-sai-pallavi-win-best-actor-and-actress-awards-plus-more-full-list-here/"
+    ]
+   ],
+   "sources": [
+    "https://www.newsx.com/entertainment/22nd-chennai-international-film-festival-vijay-sethupathi-and-sai-pallavi-win-best-actor-and-actress-awards-plus-more-full-list-here/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2024-maharaja",
+   "title": "Maharaja",
+   "festival": "ciff-chennai",
+   "year": 2024,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Nithilan Swaminathan"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Actor",
+     "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987",
+     "Vijay Sethupathi"
+    ],
+    [
+     "Best Writer",
+     "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987",
+     "Nithilan Swaminathan"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2024-jama",
+   "title": "Jama",
+   "festival": "ciff-chennai",
+   "year": 2024,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Pari Elavazhagan"
+    ]
+   ],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2024-in-the-arms-of-the-tree",
+   "title": "In the Arms of the Tree",
+   "festival": "ciff-chennai",
+   "year": 2024,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Best World Feature Film",
+     "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+    ]
+   ],
+   "sources": [
+    "https://www.dtnext.in/entertainment/cinema/ciff-2024-vijay-sethupathi-sai-pallavi-bag-best-actors-award-815987"
+   ],
+   "country": "Iran"
+  },
+  {
+   "id": "ann-ciff-chennai-2025-paranthu-po",
+   "title": "Paranthu Po",
+   "festival": "ciff-chennai",
+   "year": 2025,
+   "format": "Feature",
+   "credits": [
+    [
+     "Director",
+     "Ram"
+    ]
+   ],
+   "awards": [
+    [
+     "Best Tamil Feature Film",
+     "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+    ]
+   ],
+   "sources": [
+    "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2025-tourist-family",
+   "title": "Tourist Family",
+   "festival": "ciff-chennai",
+   "year": 2025,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Second Best Tamil Feature Film",
+     "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+    ],
+    [
+     "Best Actor",
+     "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/",
+     "Sasikumar"
+    ]
+   ],
+   "sources": [
+    "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2025-kadhal-enbadhu-podhu-udamai",
+   "title": "Kadhal Enbadhu Podhu Udamai",
+   "festival": "ciff-chennai",
+   "year": 2025,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Best Actress",
+     "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/",
+     "Lijomol Jose"
+    ]
+   ],
+   "sources": [
+    "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+   ],
+   "language": "Tamil",
+   "country": "India"
+  },
+  {
+   "id": "ann-ciff-chennai-2025-madras-matinee",
+   "title": "Madras Matinee",
+   "festival": "ciff-chennai",
+   "year": 2025,
+   "format": "Feature",
+   "credits": [],
+   "awards": [
+    [
+     "Special Jury Award",
+     "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/",
+     "Kaali Venkat"
+    ]
+   ],
+   "sources": [
+    "https://varnam.my/112801/rams-paranthu-po-sasikumars-tourist-family-shine-at-chennai-international-film-festival/"
+   ],
+   "language": "Tamil",
+   "country": "India"
   }
  ]
 }
