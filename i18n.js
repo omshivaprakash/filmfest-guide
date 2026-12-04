@@ -4,7 +4,7 @@
    Choose a language on the home page or in About; the choice is kept in this browser. */
 (function(){
 var D={
-kn:{'Search':'ಹುಡುಕಿ','Explore':'ಅನ್ವೇಷಿಸಿ','About':'ಬಗ್ಗೆ','All':'ಎಲ್ಲಾ','Close':'ಮುಚ್ಚಿ','Region':'ಪ್ರದೇಶ',
+kn:{'Loading festivals, films and awards…':'ಉತ್ಸವಗಳು, ಚಿತ್ರಗಳು ಮತ್ತು ಪ್ರಶಸ್ತಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…','Search':'ಹುಡುಕಿ','Explore':'ಅನ್ವೇಷಿಸಿ','About':'ಬಗ್ಗೆ','All':'ಎಲ್ಲಾ','Close':'ಮುಚ್ಚಿ','Region':'ಪ್ರದೇಶ',
 'Film festivals, films and people':'ಚಲನಚಿತ್ರೋತ್ಸವಗಳು, ಚಿತ್ರಗಳು ಮತ್ತು ಜನರು','What screens at film festivals, starting with India':'ಚಲನಚಿತ್ರೋತ್ಸವಗಳಲ್ಲಿ ಏನು ಪ್ರದರ್ಶನವಾಗುತ್ತದೆ: ಭಾರತದಿಂದ ಆರಂಭ',
 'film festivals worldwide':'ವಿಶ್ವದಾದ್ಯಂತ ಚಲನಚಿತ್ರೋತ್ಸವಗಳು','countries with a festival':'ಉತ್ಸವ ನಡೆಯುವ ದೇಶಗಳು','people credited':'ಶ್ರೇಯ ಪಡೆದ ಜನರು','awards and honours':'ಪ್ರಶಸ್ತಿಗಳು ಮತ್ತು ಗೌರವಗಳು',
 'Happening now':'ಈಗ ನಡೆಯುತ್ತಿದೆ','Full calendar ›':'ಪೂರ್ಣ ಕ್ಯಾಲೆಂಡರ್ ›','Next up':'ಮುಂದಿನವು','Work in progress':'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ','In the guide':'ಮಾರ್ಗದರ್ಶಿಯಲ್ಲಿ',
@@ -32,7 +32,7 @@ pat:[[/^films on record from the (\d+) festivals in the guide$/,'ಮಾರ್ಗ
 [/^until ([^·]+)$/,'$1ರವರೆಗೆ'],[/^Next: ([^·]+)$/,'ಮುಂದೆ: $1'],[/^ended ([^·]+)$/,'$1ರಂದು ಮುಗಿದಿದೆ'],[/^last ([^·]+)$/,'ಹಿಂದಿನದು $1'],
 [/^[Uu]sually in ([^·]+)$/,'ಸಾಮಾನ್ಯವಾಗಿ $1 ತಿಂಗಳಲ್ಲಿ'],[/^(\d{4}) dates not confirmed$/,'$1ರ ದಿನಾಂಕ ಖಚಿತವಾಗಿಲ್ಲ'],[/^Likely over for (\d{4})$/,'$1ಕ್ಕೆ ಬಹುಶಃ ಮುಗಿದಿದೆ'],
 [/^((?:Jan|Febr)uary|March|April|May|June|July|August|(?:Septem|Octo|Novem|Decem)ber) (\d{4})$/,'$1 $2']]},
-hi:{'Search':'खोजें','Explore':'खोजबीन','About':'परिचय','All':'सभी','Close':'बंद करें','Region':'क्षेत्र',
+hi:{'Loading festivals, films and awards…':'महोत्सव, फ़िल्में और पुरस्कार लोड हो रहे हैं…','Search':'खोजें','Explore':'खोजबीन','About':'परिचय','All':'सभी','Close':'बंद करें','Region':'क्षेत्र',
 'Film festivals, films and people':'फ़िल्म उत्सव, फ़िल्में और लोग','What screens at film festivals, starting with India':'फ़िल्म उत्सवों में क्या दिखाया जाता है: भारत से शुरुआत',
 'film festivals worldwide':'दुनिया भर के फ़िल्म उत्सव','countries with a festival':'उत्सव वाले देश','people credited':'श्रेय पाने वाले लोग','awards and honours':'पुरस्कार और सम्मान',
 'Happening now':'अभी जारी','Full calendar ›':'पूरा कैलेंडर ›','Next up':'आगे','Work in progress':'काम जारी है','In the guide':'गाइड में',

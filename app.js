@@ -967,6 +967,7 @@ async function start() {
     homeTab = !festivalId && Object.hasOwn(homeTabs, tab) ? tab : 'overview';
   }
   function render() {
+    byId('loading')?.remove();
     const selected = festivalMap.get(festivalId);
     chips.forEach((chip, index) => chip.setAttribute('aria-pressed', String((festivals[index - 1]?.id || '') === festivalId)));
     const line = byId('festival-line');
@@ -1042,6 +1043,7 @@ async function start() {
 }
 start().catch(error => {
   console.error(error);
+  byId('loading')?.remove();
   document.querySelector('.app').append(element('p', 'The catalogue could not load. Refresh to try again.', 'empty'));
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
