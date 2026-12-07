@@ -142,8 +142,10 @@ async function start() {
     // Wikidata also has look-alike items for guide festivals ("International Film Festival of India (IFFI-Goa)"): match on the name without brackets.
     const guideNames = new Set(festivals.map(record => key(record.name.replace(/\(.*?\)/g, ''))));
     const rows = data.festivals.filter(record => !imported.has(record.id) && !guideNames.has(key(record.name.replace(/\(.*?\)/g, '')))).map(({ ll, ...record }) => ({ ...record, lon: ll[0], lat: ll[1] }));
-    const byName = new Map(rows.map(record => [key(record.name), record]));
-    const byHost = new Map(rows.filter(record => record.url).map(record => [host(record.url), record]));
+    // Wikidata has thin duplicates of some festivals (two "Tampere Film Festival" items): the best-linked one wins.
+    const ranked = [...rows].sort((a, b) => (a.links || 0) - (b.links || 0));
+    const byName = new Map(ranked.map(record => [key(record.name), record]));
+    const byHost = new Map(ranked.filter(record => record.url).map(record => [host(record.url), record]));
     const extra = [];
     for (const hand of handWorld) {
       const found = byName.get(key(hand.name)) || byHost.get(host(hand.url));
