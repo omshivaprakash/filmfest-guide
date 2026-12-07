@@ -31,9 +31,11 @@ def fetch_pages(urls):
         for page in data['query']['pages']:
             if 'revisions' in page:
                 title = page['title']
+                target = title
                 while title not in titles and title in moved:
                     title = moved[title]
-                if title in titles:
+                year = re.match(r'\d{4} ', title)  # "2020 X Festival" redirecting to the festival's own article is not that edition
+                if title in titles and not (year and year.group(0).strip() not in target):
                     pages[titles[title]] = page['revisions'][0]['slots']['main']['content']
         time.sleep(3)  # Wikimedia asks bots to go slowly
     return pages

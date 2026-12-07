@@ -1,6 +1,6 @@
 {
  "about": "Announced dates and results for current and upcoming editions, plus past editions and winners that no extractor reaches (e.g. Chennai after 2015), checked by hand against the cited source. app.js and check-catalog.mjs merge `editions` into the festival with that id (same year: fields added; new year: edition added), and add `films`. An edition with `off` says the year's edition is not being held. Never add a date or result that the source does not state.",
- "checked": "2026-12-02",
+ "checked": "2026-12-07",
  "editions": {
   "iffi": [
    {
@@ -221,6 +221,77 @@
     "number": "21st",
     "dates": "2–9 February",
     "source": "https://www.punekarnews.in/seven-films-shortlisted-in-marathi-competition-section-for-21st-pune-international-film-festival/"
+   }
+  ],
+  "bqff": [
+   {
+    "year": 2024,
+    "number": "14th",
+    "dates": "23–25 August",
+    "source": "https://eastmojo.com/manipur/2024/08/17/manipuri-film-sole-ne-entry-for-bangalore-queer-film-festival-2024/"
+   },
+   {
+    "year": 2019,
+    "number": "10th",
+    "dates": "1–4 August",
+    "source": "https://www.thenewsminute.com/article/movies-folk-art-and-more-tenth-edition-bangalore-queer-film-festival-here-106317"
+   },
+   {
+    "year": 2018,
+    "number": "9th",
+    "source": "https://www.thenewsminute.com/karnataka/pushing-boundaries-88-films-30-countries-bengaluru-queer-film-festival-77589"
+   }
+  ],
+  "ciqff": [
+   {
+    "year": 2024,
+    "number": "12th",
+    "dates": "16–18 August",
+    "source": "https://ciqff.orinam.net/"
+   },
+   {
+    "year": 2023,
+    "number": "11th",
+    "dates": "18–20 August",
+    "source": "https://orinam.net/?p=16376"
+   }
+  ],
+  "idsffk": [
+   {
+    "year": 2026,
+    "number": "18th",
+    "dates": "25–30 September",
+    "source": "https://thesouthfirst.com/keralam/eight-films-set-for-idsffk-screening-still-await-censor-exemption-as-festival-enters-last-leg/"
+   },
+   {
+    "year": 2025,
+    "number": "17th",
+    "dates": "22–27 August",
+    "source": "https://www.thenewsminute.com/kerala/kerala-shorts-and-docu-fest-to-feature-work-of-women-palestine-music-and-animation"
+   }
+  ],
+  "giff": [
+   {
+    "year": 2018,
+    "number": "2nd",
+    "dates": "25–31 October",
+    "source": "https://eastmojo.com/news/2018/10/24/guwahati-all-set-to-host-2nd-international-film-fest-from-tomorrow/"
+   }
+  ],
+  "aliff": [
+   {
+    "year": 2020,
+    "number": "5th",
+    "dates": "8–12 February",
+    "source": "https://www.dtnext.in/amp/story/kochi-to-host-5th-edition-of-aliiff"
+   }
+  ],
+  "clermont": [
+   {
+    "year": 2026,
+    "number": "48th",
+    "dates": "30 January–7 February",
+    "source": "https://en.wikipedia.org/wiki/Clermont-Ferrand_International_Short_Film_Festival"
    }
   ]
  },
@@ -3120,6 +3191,28 @@
    ],
    "sources": [
     "https://www.newsonair.gov.in/24th-pune-international-film-festival-concludes-with-awards-for-cinema-and-music-excellence"
+   ]
+  },
+  {
+   "id": "ann-clermont-2026-blue-heart",
+   "title": "Blue Heart",
+   "festival": "clermont",
+   "year": 2026,
+   "format": "Short film",
+   "credits": [
+    [
+     "Director",
+     "Samuel Suffren"
+    ]
+   ],
+   "awards": [
+    [
+     "International Grand Prix",
+     "https://en.wikipedia.org/wiki/Clermont-Ferrand_International_Short_Film_Festival"
+    ]
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Clermont-Ferrand_International_Short_Film_Festival"
    ]
   }
  ]

@@ -137,8 +137,43 @@ def fetch(world):
         lists += [[awards[val(r, 'a')], val(r, 'aLabel'), val(r, 'wiki')] for r in sparql(f'''SELECT ?a ?aLabel ?wiki WHERE {{ VALUES ?a {{ {values(chunk)} }}
           ?wiki schema:about ?a; schema:isPartOf <https://en.wikipedia.org/> . SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }} }}''')]
     lists.sort(key=lambda l: (l[0], l[1] or '', l[2]))  # main articles have no award label
-    pages = wikipedia.fetch_pages({val(r, 'wiki') for r in editions if val(r, 'wiki')} | {url for *_, url in lists})
-    return {'editions': editions, 'awards': awards, 'labels': labels, 'results': results, 'subjects': subjects, 'pages': pages, 'lists': lists}
+    probes = probe_titles(editions)
+    pages = wikipedia.fetch_pages({val(r, 'wiki') for r in editions if val(r, 'wiki')} | {url for *_, url in lists} | {url for *_, url in probes})
+    return {'editions': editions, 'awards': awards, 'labels': labels, 'results': results, 'subjects': subjects, 'pages': pages, 'lists': lists,
+            'probes': [p for p in probes if p[2] in pages and (f'/wiki/{p[1]}_' in p[2] or str(p[1]) in lead(pages[p[2]]))]}
+
+
+def probe_titles(editions, last=None):
+    """Edition articles Wikidata has no item for: "<year> <name>" and "<nth> <name>" titles, named like the festival's linked
+    ones, for each missing year. The nth guess counts on from a known edition, so fetch keeps it only if its lead names the year."""
+    last = last or time.gmtime().tm_year + 1
+    named, have, known = {}, {}, {}
+    for r in editions:
+        m = re.match(r'(?:\d{4}|\d{1,3}(?:st|nd|rd|th))_(.+)$', (val(r, 'wiki') or '').rsplit('/wiki/', 1)[-1])
+        if m:
+            named.setdefault(val(r, 'fest'), m.group(1))
+        y = year(r, 'start', 'point')
+        have.setdefault(val(r, 'fest'), set()).add(y)
+        if y and (val(r, 'n') or '').isdigit():
+            known[val(r, 'fest')] = max(known.get(val(r, 'fest'), (0, 0)), (y, int(val(r, 'n'))))
+    out = []
+    for fest, name in sorted(named.items()):
+        for y in range(min(filter(None, have[fest]), default=last + 1), last + 1):
+            if y not in have[fest]:
+                out.append([fest, y, f'{WP}{y}_{name}'])
+                if fest in known and known[fest][1] + y - known[fest][0] > 0:
+                    out.append([fest, y, f'{WP}{ordinal(known[fest][1] + y - known[fest][0])}_{name}'])
+    return out
+
+
+def lead(wikitext):
+    return next((line for line in wikipedia.strip_noise(wikitext).splitlines() if re.match(r"'''|The ", line)), '')
+
+
+def lead_number(wikitext):
+    """Edition number from an article's opening sentence ("The '''57th New York Film Festival''' took place...")."""
+    m = re.match(r"(?:''')?The (?:''')?(\d{1,3})(?:st|nd|rd|th) ", lead(wikitext))
+    return ordinal(m.group(1)) if m else None
 
 
 def norm(title):
@@ -225,6 +260,11 @@ def build(raw, world, hand, extras=None):
         if date_range(val(r, 'start'), val(r, 'end')):
             ed['dates'] = date_range(val(r, 'start'), val(r, 'end'))
         ed['source'] = val(r, 'wiki') or WD + val(r, 'e')
+    for fest, y, url in raw.get('probes', []):
+        ed = eds.setdefault(fest, {}).setdefault(y, {'year': y, 'source': url})
+        number = lead_number(raw['pages'].get(url, ''))
+        if number and 'number' not in ed:
+            ed['number'] = number
     films, honors = {}, []
     for r in raw['results']:
         s, fest = raw['subjects'].get(r['subject']), raw['awards'][r['award']]
@@ -295,6 +335,16 @@ def check():
     new, old = out['films']
     assert old['awards'][0] == ['Golden Leopard', WD + 'Q9'] and len(old['awards']) == 2 and new['credits'] == [['Director', 'E'], ['Director', 'F']] and new['sources'] == [WP + 'Award']
     assert [subject_kind({'desc': d, 'types': [], 'directors': []}) for d in ('Special effects company', 'American filmmakers', '1992 single by Boyz II Men', '2023 animated short film', None)] == ['honoree', 'honoree', None, 'film', 'film']
+    rows = [{'fest': {'value': e + 'Q25648'}, 'wiki': {'value': WP + '2016_New_York_Film_Festival'}, 'point': {'value': '2016-09-30T00:00:00Z'}},
+            {'fest': {'value': e + 'Q25648'}, 'start': {'value': '2018-09-28T00:00:00Z'}}]
+    assert probe_titles(rows, 2019) == [['Q25648', 2017, WP + '2017_New_York_Film_Festival'], ['Q25648', 2019, WP + '2019_New_York_Film_Festival']]
+    rows[1]['n'] = {'value': '56'}
+    assert probe_titles(rows, 2019)[-1] == ['Q25648', 2019, WP + '57th_New_York_Film_Festival']
+    assert lead_number("{{Infobox}}\nThe '''57th New York Film Festival''' took place in 2019") == '57th'
+    assert lead_number("{{Infobox film festival}}\n'''The 55th New York Film Festival''' took place") == '55th' and lead_number('The festival ran') is None
+    raw['probes'] = [['Q502053', 2012, WP + '2012_Locarno']]
+    raw['pages'][WP + '2012_Locarno'] = "'''The 65th Locarno Film Festival''' was held"
+    assert build(raw, {}, {})['festivals'][0]['editions'][0] == {'year': 2012, 'source': WP + '2012_Locarno', 'number': '65th'}
     assert sentence('1998 film directed by Bille August') == '1998 film directed by Bille August'
     wikipedia.check()
     print('self-check passed')
