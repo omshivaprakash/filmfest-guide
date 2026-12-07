@@ -58,7 +58,7 @@
         <button type="button" class="hlink" data-go="roles">Roles: directors, writers, actors, crew ›</button>
         <button type="button" class="hlink" data-go="impact">Award impact: what winning led to ›</button>
         <button type="button" class="hlink" data-go="across">Across festivals ›</button>
-        <button type="button" class="hlink" data-go="world">World festivals, work in progress ›</button>
+        <button type="button" class="hlink" data-go="world">Find a festival by country, state or city ›</button>
         <p class="legend"><span><i></i>In the guide</span><span><i class="wip"></i>Work in progress</span></p>
       </div>
     </section>
@@ -101,6 +101,9 @@
   <h1 class="visually-hidden" id="archive-title">Films</h1>
   <div class="srow">
     <label class="grow-1"><span class="visually-hidden">Search</span><input type="search" id="search" placeholder="Search titles, names, awards…" autocomplete="off"></label>
+    <label class="place" hidden><span class="visually-hidden">Country</span><select id="country"></select></label>
+    <label class="place" hidden><span class="visually-hidden">State or province</span><select id="state"></select></label>
+    <label class="place" hidden><span class="visually-hidden">City</span><select id="city"></select></label>
     <label><span class="visually-hidden">Edition</span><select id="edition"><option value="">All editions</option></select></label>
     <label id="kind-label" hidden><span class="visually-hidden">Festival type</span><select id="kind"></select></label>
     <label id="facet-label"><span class="visually-hidden" id="facet-caption">Format</span><select id="facet"></select></label>

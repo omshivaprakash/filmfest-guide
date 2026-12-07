@@ -3,6 +3,7 @@ const search = byId('search');
 const edition = byId('edition');
 const facet = byId('facet');
 const kind = byId('kind');
+const [country, state, city] = ['country', 'state', 'city'].map(byId);
 const detail = byId('detail');
 const content = byId('detail-content');
 const results = byId('results');
@@ -17,6 +18,13 @@ const ROLES = ['Director', 'Writer', 'Actor', 'Producer', 'Cinematographer', 'Ed
 const listViews = ['films', 'people', 'awards', 'years', 'across', 'world'];
 const exploreViews = ['map', 'languages', 'roles', 'impact'];
 const UNLISTED = 'Format unlisted';
+// Guide festivals whose Wikidata place is a venue, a wrong province or missing: [city, state or province].
+const GUIDE_PLACES = { biffes: ['Bengaluru', 'Karnataka'], iffi: ['Panaji', 'Goa'], iffk: ['Thiruvananthapuram', 'Kerala'], idsffk: ['Thiruvananthapuram', 'Kerala'], jagran: ['New Delhi', 'Delhi'], kiff: ['Kolkata', 'West Bengal'], cairo: ['Cairo', 'Cairo Governorate'], goteborg: ['Gothenburg', 'Västra Götaland County'], sff: ['Sydney', 'New South Wales'], tiff: ['Toronto', 'Ontario'], sundance: ['Park City', 'Utah'] };
+// Indian guide festivals keep their state in region; the world list's region for them is India.
+const regionOf = record => (record.country === 'India' ? 'India' : record.region);
+// A place given only as its state (Kerala, Colorado) is not offered as a city; city-states are found under State.
+const cityOf = record => (record.city !== record.state ? record.city : '');
+const placeOf = record => unique([record.city, record.state, record.country].filter(Boolean)).join(', ');
 let festivalId = '';
 let view = 'home';
 let homeTab = 'overview';
@@ -141,6 +149,13 @@ async function start() {
     const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
     // Wikidata also has look-alike items for guide festivals ("International Film Festival of India (IFFI-Goa)"): match on the name without brackets.
     const guideNames = new Set(festivals.map(record => key(record.name.replace(/\(.*?\)/g, ''))));
+    // Guide festivals take city and state from their Wikidata row, so the place filters cover them too.
+    const wikidataRows = new Map(data.festivals.map(record => [record.id, record]));
+    for (const record of festivals) {
+      const match = wikidataRows.get(record.wikidata || record.id);
+      const [placeCity, placeState] = GUIDE_PLACES[record.id] || [match?.city || record.city, match?.state];
+      Object.assign(record, { city: placeCity, state: placeState, country: record.country || match?.country });
+    }
     const rows = data.festivals.filter(record => !imported.has(record.id) && !guideNames.has(key(record.name.replace(/\(.*?\)/g, '')))).map(({ ll, ...record }) => ({ ...record, lon: ll[0], lat: ll[1] }));
     const byName = new Map(rows.map(record => [key(record.name), record]));
     const byHost = new Map(rows.filter(record => record.url).map(record => [host(record.url), record]));
@@ -497,7 +512,7 @@ async function start() {
       stats.push(panel('Founded by decade', bars, element('p', `${number([...decades.values()].reduce((a, b) => a + b, 0))} festivals with a known founding year`, 'meta')));
     }
     const byCountry = tally(worldFestivals, record => [record.country]);
-    if (byCountry.length) stats.push(panel(`Top countries · ${byCountry.length} in all`, ...barList(byCountry.slice(0, 8).map(([name, count]) => [name, count, () => worldWith(search, name)]))));
+    if (byCountry.length) stats.push(panel(`Top countries · ${byCountry.length} in all`, ...barList(byCountry.slice(0, 8).map(([name, count]) => [name, count, () => worldWith(country, name)]))));
     byId('home-stats').replaceChildren(...stats);
     const notable = worldFestivals.filter(record => record.logo).slice(0, 12);
     byId('home-logos').previousElementSibling.hidden = !notable.length;
@@ -594,7 +609,7 @@ async function start() {
       img.alt = `${record.name} logo`;
       content.append(img);
     }
-    const place = [record.city, record.country].filter(Boolean).join(', ');
+    const place = placeOf(record);
     const facts = [place + (record.approx ? ' (map position approximate)' : ''), record.since && `since ${record.since}`, record.every, record.month && `usually ${record.month}`, record.langs && `in ${record.langs.join(', ')}`].filter(Boolean).join(' · ');
     if (record.fiapf) content.append(element('p', record.fiapf === 'A-list' ? 'FIAPF A-list festival' : 'FIAPF accredited', 'tag'));
     if (record.types) content.append(element('p', `Type: ${record.types.join(', ')}`, 'meta'));
@@ -730,9 +745,11 @@ async function start() {
         go('', 'world', false);
         facet.value = region;  // the region options exist only once the world list has rendered
         renderList();
-      }])), element('h5', 'Countries with the most festivals'), ...barList(tally(worldFestivals, record => [record.country]).slice(0, 15).map(([country, count]) => [country, count, () => {
-        search.value = country;
+      }])), element('h5', 'Countries with the most festivals'), ...barList(tally(worldFestivals, record => [record.country]).slice(0, 15).map(([name, count]) => [name, count, () => {
+        search.value = '';
         go('', 'world', false);
+        country.value = name;  // the country options exist only once the world list has rendered
+        renderList();
       }])), element('h5', 'Festival types'), ...barList(tally(worldFestivals, record => record.types || []).map(([name, count]) => [name, count, () => {
         search.value = '';
         go('', 'world', false);
@@ -877,11 +894,12 @@ async function start() {
     const hasFacet = ['films', 'people', 'world'].includes(view);
     byId('facet-label').hidden = !hasFacet;
     byId('kind-label').hidden = view !== 'world';
+    for (const label of document.querySelectorAll('.srow .place')) label.hidden = view !== 'world';
     if (view === 'world') options(kind, tally(worldFestivals, record => record.types || []).map(([name, count]) => [name, `${name} (${number(count)})`]), 'All types');
     const facetSetup = { people: ['Role', allRoles, 'All roles'], world: ['Region', regions, 'All regions'] }[view] || ['Format', formats, 'All formats'];
     byId('facet-caption').textContent = facetSetup[0];
     options(facet, facetSetup[1].map(value => [value, value]), facetSetup[2]);
-    search.placeholder = { films: 'Search titles, names, languages, countries…', people: 'Search people, roles, films…', awards: 'Search awards, winners, films…', years: 'Search years…', across: 'Search people, films…', world: 'Search festivals, cities, countries…' }[view];
+    search.placeholder = { films: 'Search titles, names, languages, countries…', people: 'Search people, roles, films…', awards: 'Search awards, winners, films…', years: 'Search years…', across: 'Search people, films…', world: 'Search festivals, cities, states, countries…' }[view];
 
     const editionRecord = selected?.editions.find(event => event.year === Number(edition.value));
     const note = byId('edition-note');
@@ -900,7 +918,17 @@ async function start() {
     const match = values => query.every(term => normalize(values.flat(Infinity).filter(Boolean).join(' ')).includes(term));
     const matchesEdition = record => (!festivalId || record.festival === festivalId) && (!edition.value || record.year === Number(edition.value));
     if (view === 'world') {
-      items = worldFestivals.filter(record => (!facet.value || record.region === facet.value) && (!kind.value || record.types?.includes(kind.value)) && match([record.name, record.short, record.city, record.country, record.region, record.month, record.desc, record.types])).map(record => result([record.region, record.types?.[0], record.since && `since ${record.since}`].filter(Boolean).join(' · '), record.name, [[record.city, record.country].filter(Boolean).join(', '), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
+      // Guide festivals first, then the world list; country, state and city narrow each other.
+      const rows = [...festivals, ...worldFestivals].filter(record => (!facet.value || regionOf(record) === facet.value) && (!kind.value || record.types?.includes(kind.value)));
+      const placeOptions = (select, keyOf, scoped, label) => options(select, tally(scoped, record => [keyOf(record)].filter(Boolean)).sort((a, b) => a[0].localeCompare(b[0])).map(([name, count]) => [name, `${name} (${number(count)})`]), label);
+      placeOptions(country, record => record.country, rows, 'All countries');
+      const inCountry = rows.filter(record => !country.value || record.country === country.value);
+      placeOptions(state, record => record.state, inCountry, 'All states');
+      const inState = inCountry.filter(record => !state.value || record.state === state.value);
+      placeOptions(city, cityOf, inState, 'All cities');
+      items = inState.filter(record => (!city.value || cityOf(record) === city.value) && match([record.name, record.short, record.city, record.state, record.country, record.region, record.month, record.desc, record.types])).map(record => festivalMap.has(record.id)
+        ? result(['In the guide', regionOf(record)].join(' · '), record.name, placeOf(record), () => go(record.id, 'discover'), initials(record.short || record.name), record.logo)
+        : result([record.region, record.types?.[0], record.since && `since ${record.since}`].filter(Boolean).join(' · '), record.name, [placeOf(record), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
     } else if (view === 'across') {
       // Research view: people who return across festivals or editions, most widely travelled first.
       items = [...people].map(([name, credits]) => {
@@ -948,7 +976,7 @@ async function start() {
 
   // Routing: ?f=<festival> picks the festival, #<tab> picks the view.
   function go(id, nextView, resetFilters = true) {
-    if (resetFilters) for (const input of [search, edition, facet, kind]) input.value = '';
+    if (resetFilters) for (const input of [search, edition, facet, kind, country, state, city]) input.value = '';
     festivalId = id;
     view = nextView;
     const url = new URL(location.href);
@@ -1014,9 +1042,9 @@ async function start() {
     document.title = selected ? `${selected.short} · FilmFest Guide` : 'FilmFest Guide';
   }
 
-  for (const input of [search, edition, facet, kind]) input.addEventListener('input', renderList);
+  for (const input of [search, edition, facet, kind, country, state, city]) input.addEventListener('input', renderList);
   byId('reset').addEventListener('click', () => {
-    for (const input of [search, edition, facet, kind]) input.value = '';
+    for (const input of [search, edition, facet, kind, country, state, city]) input.value = '';
     renderList();
   });
   for (const [control, step] of [[previous, -1], [next, 1]]) {
