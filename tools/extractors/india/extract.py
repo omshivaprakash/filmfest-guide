@@ -14,6 +14,9 @@ Festivals with nothing extractable are left out and stay on the work-in-progress
 import json, os, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from films_dedupe import enrich_films, merge_duplicates  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / 'data' / 'india' / 'catalog.json'
 CHECKED = Path(__file__).with_name('checked.json')
@@ -458,6 +461,7 @@ def build(cache, out=OUT):
         festivals.append(dict(id=fest['id'], short=fest['short'], name=fest.get('name', fest['wiki']), region=fest['region'], country='India',
                               description=fest['description'], wikidata=fest['wikidata'], **({'url': fest['url']} if fest.get('url') else {}),
                               lat=fest['lat'], lon=fest['lon'], source=source, **({'logo': logos[fest['wikidata']]} if fest['wikidata'] in logos else {}), editions=editions))
+        entries = [part for e in entries for part in split_shared(e)]
         for e in entries:
             e['award'] = re.sub(r'^(?:list of\s+)?of\s+', '', e['award'], flags=re.I)  # "List of of IFFI Special Jury Award recipients"
             src = e.get('source', source)
@@ -503,10 +507,19 @@ def build(cache, out=OUT):
     shard = dict(
         about='Indian film festivals extracted by tools/extractors/india/extract.py from English Wikipedia and Wikidata. Facts only; each record links its source revision.',
         licence='Wikidata CC0; facts drawn from English Wikipedia (CC BY-SA 4.0), attributed by source link.',
-        festivals=festivals, films=sorted(films.values(), key=lambda f: (f['festival'], -f['year'], f['title'])), honors=honors)
+        festivals=festivals, films=merge_duplicates(sorted(films.values(), key=lambda f: (f['festival'], -f['year'], f['title'])), enrich_films()), honors=honors)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(shard, ensure_ascii=False, indent=1) + '\n')
     print(f"{out}: {len(festivals)} festivals, {sum(len(f['editions']) for f in festivals)} editions, {len(films)} films, {len(honors)} honours")
+
+
+def split_shared(e):
+    """A shared award whose table cell reads 'Film A" "Film B' and 'Person A" Person B': one entry per film, the link only on the first."""
+    titles = e['title'].split('" "')
+    if len(titles) == 1:
+        return [e]
+    people = [p.strip() for p in e['person'].split('"')] if e['person'] else []
+    return [dict(e, title=t.strip(), person=people[i] if len(people) == len(titles) else e['person'], link=e['link'] if i == 0 else '') for i, t in enumerate(titles)]
 
 
 def is_honour(award):
@@ -535,6 +548,8 @@ def test():
     assert cell('Nayanthara') == ('', 'Nayanthara', '', '')
     assert cell('') is None
     assert is_honour('Achiever\'s Award') and not is_honour('Venue') and not is_honour('Best Film') and not is_honour('Host') and is_honour('Film Buff')
+    shared = split_shared(dict(title='Leviathan" "Chotoder Chobi', person='Aleksei Serebryakov" Dulal Sarkar', link='Leviathan (2014 film)'))
+    assert [(x['title'], x['person'], x['link']) for x in shared] == [('Leviathan', 'Aleksei Serebryakov', 'Leviathan (2014 film)'), ('Chotoder Chobi', 'Dulal Sarkar', '')]
     assert role_for('Best Music Director') == 'Composer' and role_for('Best Editing') == 'Editor'
     assert role_for('Director K.Balachander Award') == '' and role_for('IMI · Best Director') == 'Director'
     assert year_of('25th Kolkata International Film Festival (2019)') == (2019, '25th')

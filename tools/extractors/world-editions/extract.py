@@ -14,6 +14,8 @@ import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wikipedia  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from films_dedupe import enrich_films, merge_duplicates  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, 'data', 'world-editions', 'catalog.json')
@@ -37,6 +39,9 @@ HAND_IDS = {'Q949173': 'mardelplata', 'Q959755': 'sxsw', 'Q1202380': 'fespaco', 
 EXTRA_AWARDS = {'Q38842580': 'Q749235'}  # Golden George, Moscow
 FORMATS = {'Q24862': 'Short film', 'Q93204': 'Documentary', 'Q11424': 'Feature', 'Q24869': 'Feature', 'Q202866': 'Feature'}
 UNLISTED = 'Format unlisted'
+# Award subjects that are not films: duos and companies become honours, anything else (a song, a town) is a mislinked award.
+WHO = re.compile(r'director|filmmaker|screenwriter|brothers|sisters|duo|company|studio|producer|animator|collective', re.I)
+FILMLIKE = re.compile(r'film|movie|series|serie\b|video|animat|documentar|short|installation|cartoon|anime|episode', re.I)
 WD = 'https://www.wikidata.org/wiki/'
 WP = 'https://en.wikipedia.org/wiki/'
 MONTHS = 'January February March April May June July August September October November December'.split()
@@ -196,7 +201,19 @@ def add_wikipedia(pages, eds, films):
                     film['awards'].append([name, ed['source']])
 
 
-def build(raw, world, hand):
+def subject_kind(s):
+    """'film', 'honoree' (a person, duo or company) or None (neither, so the award was linked to the wrong item)."""
+    desc = s['desc'] or ''
+    if 'Q5' in s['types']:
+        return 'honoree'
+    if s['directors'] or any(t in FORMATS for t in s['types']):
+        return 'film'
+    if WHO.search(desc):
+        return 'honoree'
+    return 'film' if not desc or FILMLIKE.search(desc) else None
+
+
+def build(raw, world, hand, extras=None):
     eds = {}
     for r in raw['editions']:
         y = year(r, 'start', 'point')
@@ -216,8 +233,9 @@ def build(raw, world, hand):
             continue  # undated, or no usable label
         eds.setdefault(fest, {}).setdefault(r['year'], {'year': r['year'], 'source': WD + fest})
         award = [name if r['kind'] == 'win' else f'Nominated: {name}', WD + r['award']]
-        if 'Q5' in s['types']:
-            if r['kind'] == 'win':
+        kind = subject_kind(s)
+        if kind != 'film':
+            if kind and r['kind'] == 'win':
                 honors.append({'festival': fest, 'year': r['year'], 'award': award + [s['label']], 'role': 'Honoree',
                                'sources': [WD + r['subject']] + ([s['wiki']] if s['wiki'] else [])})
             continue
@@ -234,6 +252,7 @@ def build(raw, world, hand):
     add_winner_lists(raw.get('pages', {}), raw.get('lists', []), eds, films)
     for film in films.values():  # wins before nominations
         film['awards'].sort(key=lambda a: (a[0].startswith('Nominated'), a[0]))
+    films = merge_duplicates(list(films.values()), extras or {})  # a Wikidata row and a Wikipedia row of one screening
     festivals = []
     for qid, short in FESTIVALS.items():
         if not eds.get(qid):
@@ -247,11 +266,11 @@ def build(raw, world, hand):
             record['logo'] = w['logo']
         festivals.append({k: v for k, v in record.items() if v is not None and v != ''})
     ids = {f['wikidata']: f['id'] for f in festivals}
-    for record in [*films.values(), *honors]:
+    for record in [*films, *honors]:
         record['festival'] = ids.get(record['festival'], record['festival'])
     return {'source': 'Wikidata (CC0) and English Wikipedia edition articles. Each record links to its Wikidata item or the article it came from.',
             'license': 'Wikidata CC0; facts drawn from English Wikipedia (CC BY-SA 4.0), attributed by source link.', 'extractor': EXTRACTOR,
-            'festivals': festivals, 'films': sorted(films.values(), key=lambda f: (f['festival'], -f['year'], f['title'], f['id'])),
+            'festivals': festivals, 'films': sorted(films, key=lambda f: (f['festival'], -f['year'], f['title'], f['id'])),
             'honors': sorted(honors, key=lambda h: (h['festival'], -h['year'], h['award'][2], h['award'][0]))}
 
 
@@ -275,6 +294,7 @@ def check():
     assert [e['year'] for e in out['festivals'][0]['editions']] == [2011, 2010] and len(out['films']) == 2, out
     new, old = out['films']
     assert old['awards'][0] == ['Golden Leopard', WD + 'Q9'] and len(old['awards']) == 2 and new['credits'] == [['Director', 'E'], ['Director', 'F']] and new['sources'] == [WP + 'Award']
+    assert [subject_kind({'desc': d, 'types': [], 'directors': []}) for d in ('Special effects company', 'American filmmakers', '1992 single by Boyz II Men', '2023 animated short film', None)] == ['honoree', 'honoree', None, 'film', 'film']
     assert sentence('1998 film directed by Bille August') == '1998 film directed by Bille August'
     wikipedia.check()
     print('self-check passed')
@@ -289,7 +309,7 @@ def main():
         for qid, slug in HAND_IDS.items():
             r = next(r for r in listed if r['id'] == slug)
             hand[world[qid]['name']] = (slug, r.get('short') or r['name'])
-        out = build(fetch(world), world, hand)
+        out = build(fetch(world), world, hand, enrich_films())
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, 'w') as f:
             json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

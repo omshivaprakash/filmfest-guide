@@ -250,7 +250,8 @@ def build_festivals(cache):
             fact.pop('wiki', None)  # world-festivals.json already links the English article
         if q in fiapf:
             fact['fiapf'] = fiapf[q]
-        if not record.get('desc') and descs.get(q):
+        # Another language's Wikidata description only when there is no English article text: some are wrong ("American company" for Flim Fest).
+        if not record.get('desc') and descs.get(q) and (descs[q].get('en') or q not in english_about):
             fact['desc'] = descs[q].get('en') or descs[q].get('mul') or next(iter(descs[q].values()))
         if fact.get('wiki') and q not in english_about:
             lang = fact['wiki'].split('//')[1].split('.')[0]
