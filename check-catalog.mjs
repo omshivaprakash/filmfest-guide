@@ -49,6 +49,8 @@ assert.equal(new Set(world.map(record => record.id)).size, world.length, 'world 
 for (const record of world) {
   assert.ok(/^Q\d+$/.test(record.id) && record.name && record.country && record.region, record.id);
   assert.ok(Math.abs(record.ll[1]) <= 90 && Math.abs(record.ll[0]) <= 180, `${record.id} needs coordinates`);
+  if (record.status) assert.ok(['defunct', 'hiatus'].includes(record.status) && (!record.ended || record.ended <= new Date().getFullYear()), `${record.id} status`);
+  if (record.since) assert.ok(record.since >= 1890 && record.since <= new Date().getFullYear() + 1, `${record.id} founding year`);
   if (record.logo) assert.ok(existsSync(new URL(`./${record.logo.file}`, import.meta.url)) && record.logo.license && record.logo.source, `${record.id} logo needs a file and licence`);
 }
 const { films: links } = JSON.parse(readFileSync(new URL('./data/youtube-links/youtube.json', import.meta.url)));

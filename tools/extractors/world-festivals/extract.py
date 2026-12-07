@@ -5,6 +5,7 @@
     python3 tools/extractors/world-festivals/extract.py build <cache-dir>   # write data/world-festivals/
     python3 tools/extractors/world-festivals/extract.py kinds <cache-dir>   # refresh the classes used for festival types
     python3 tools/extractors/world-festivals/extract.py states <cache-dir>  # refresh states and provinces
+    python3 tools/extractors/world-festivals/extract.py years <cache-dir>   # refresh founding and closing years
 
 Festivals are Wikidata items that are an instance of "film festival" (Q220505) or one of its
 common subclasses, excluding single editions. Only festivals with a name and a country are kept.
@@ -52,6 +53,20 @@ def fetch_kinds(cache, keys=None):
     json.dump(kinds, open(f'{cache}/kinds.json', 'w'))
 
 
+def fetch_years(cache, keys=None):
+    """Founding-year fallbacks (start time, official opening, the date of an edition numbered 1) and the year a festival ended."""
+    keys = keys or sorted(json.load(open(f'{cache}/ids.json')))
+    years = []
+    for i in range(0, len(keys), 300):
+        values = ' '.join('wd:' + key for key in keys[i:i + 300])
+        years += sparql(f'''SELECT ?f (MIN(YEAR(?s)) AS ?start) (MIN(YEAR(?e1)) AS ?first) (MAX(YEAR(?d)) AS ?ended) WHERE {{ VALUES ?f {{ {values} }}
+          OPTIONAL {{ ?f wdt:P580|wdt:P1619 ?s }}
+          OPTIONAL {{ ?ed p:P179|p:P361 ?st . ?st ps:P179|ps:P361 ?f ; pq:P1545 "1" . ?ed wdt:P585|wdt:P580|wdt:P571 ?e1 }}
+          OPTIONAL {{ ?f wdt:P576|wdt:P582|wdt:P3999 ?d }} }} GROUP BY ?f''')
+        time.sleep(0.5)
+    json.dump(years, open(f'{cache}/years.json', 'w'))
+
+
 def fetch_states(cache, keys=None):
     """State or province: the current first-level division (Q10864048) of the festival's country that holds its place."""
     keys = keys or sorted(json.load(open(f'{cache}/ids.json')))
@@ -87,6 +102,7 @@ def fetch(cache):
     json.dump(details, open(f'{cache}/details.json', 'w'))
     fetch_states(cache, keys)
     fetch_kinds(cache, keys)
+    fetch_years(cache, keys)
     json.dump(wiki, open(f'{cache}/enwiki.json', 'w'))
     json.dump(sparql('SELECT ?l ?c WHERE { ?k wdt:P31 wd:Q6256 ; wdt:P625 ?c ; rdfs:label ?l . FILTER(LANG(?l)="en") }'), open(f'{cache}/countries.json', 'w'))
     json.dump(sparql('SELECT ?l ?contLabel WHERE { ?k wdt:P31 wd:Q6256 ; wdt:P30 ?cont ; rdfs:label ?l . FILTER(LANG(?l)="en") SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }'), open(f'{cache}/continents.json', 'w'))
@@ -158,16 +174,16 @@ TYPES = [
     ('LGBTQ+', r'lgbt|queer|gay|lesbian|pride|trans\b|inside out|outfest|frameline|kashish'),
     ('Horror, fantasy and sci-fi', r'horror|fantas|sci-?fi|science fiction|genre|terror|zombie|speculative|fright|gore'),
     ("Children and youth", r'child|kid|youth|young|jeune|junior|teen|family|infant|schlingel'),
-    ('Student and first films', r'student|school|universit|campus|debut|first film|emerging'),
+    ('Student and first films', r'student|[ée]tudiant|estudiant|school|universit|campus|debut|first film|first-time|premiers? films?|emerging'),
     ('Environment and nature', r'environment|nature|wildlife|mountain|ocean|green|\beco|climate|outdoor|adventure|underwater'),
-    ('Human rights and social', r'human rights|refugee|peace|social|justice|disab|deaf'),
-    ('Women', r'women|woman|female|femin|wom[ae]n'),
+    ('Human rights and social', r'human rights|derechos humanos|droits humains|droits de l.homme|menschenrechte|refugee|peace|social|justice|disab|deaf|one world|movies that matter'),
+    ('Women', r'women|woman|female|femin|frauen|femmes|mujeres|donne\b|kvinn'),
     ('Jewish', r'jewish'),
-    ('Indigenous', r'indigenous|aborigin|native|first nations|imagineNATIVE'),
+    ('Indigenous', r'indigenous|aborigin|(?<!alter)native\b|first nations|imaginenative|m[aā]ori|s[aá]mi\b|inuit'),
     ('Music and dance', r'music|dance|rock|jazz|opera'),
-    ('Experimental and art', r'experiment|avant|video art|new media|digital art|media art|art film'),
-    ('Mobile and online', r'mobile|smartphone|phone|online|web ?fest|virtual'),
-    ('Food, sport and travel', r'food|\bsport|\bski|surf|travel|bike|cycling|football'),
+    ('Experimental and art', r'experiment|avant|video art|new media|digital art|media art|art film|expanded cinema|underground'),
+    ('Mobile and online', r'mobile|smartphone|iphone|\bphone\b|online|web ?fest|virtual|immersive|\bvr\b|artificial intelligence|\bai film'),
+    ('Food, sport and travel', r'food|\bsport|\bski\b|skiing|surf|travel|bike|cycling|football'),
 ]
 
 
@@ -216,6 +232,47 @@ def infer_places(rows):
 
 
 STATE_NAMES = {'National Capital Territory of Delhi': 'Delhi'}  # the name people search for
+
+
+# Hand corrections to Wikidata: ('defunct' | 'hiatus', year it stopped), or None for a festival Wikidata wrongly marks as ended.
+STATUS = {
+    'Q3070706': ('defunct', 2018),  # Dubai IFF: last held December 2017, the 2018 edition was cancelled and it never returned
+    'Q2278467': None,  # Kinotavr: an unsourced "dissolved 2022" on Wikidata, but it is still held in Sochi every June
+}
+
+
+def founded_in(text):
+    """A founding year stated in a Wikipedia intro ("established in 1985"), else None."""
+    found = re.search(r'\b(?:founded|established|first held|inaugurated|launched|created|started|began)\b[^.]{0,30}?\bin (1[89]\d\d|20\d\d)\b', text or '', re.I)
+    return int(found[1]) if found else None
+
+
+assert founded_in('It was founded in 1985 by X.') == 1985 and founded_in('It was established by the city in 2003.') == 2003
+assert founded_in('It has been held in Goa since 2004.') is None
+
+
+def add_years(rows, years, about):
+    """Backfill since (start time, edition 1, the Wikipedia intro) and set status for ended festivals."""
+    now = int(time.strftime('%Y'))
+    by_id = {value(b, 'f').rsplit('/', 1)[1]: b for b in years}
+    for row in rows:
+        b = by_id.get(row['id'], {})
+        if not row.get('since'):
+            year = next((int(value(b, k)) for k in ('start', 'first') if value(b, k)), None) or founded_in(about.get(row['id']))
+            if year and 1890 <= year <= now:
+                row['since'] = year
+        ended = value(b, 'ended')
+        if ended and int(ended) <= now:
+            row['status'], row['ended'] = 'defunct', int(ended)
+        if row['id'] in STATUS:
+            row.pop('status', None), row.pop('ended', None)
+            if STATUS[row['id']]:
+                row['status'], row['ended'] = STATUS[row['id']]
+
+
+def types_of(row, kinds):
+    text = ' '.join([row['name'], row.get('desc', '')] + kinds).lower()
+    return [name for name, pattern in TYPES if re.search(pattern, text, re.I)]
 
 
 FORMER = {'Czechoslovakia', 'Soviet Union', 'Yugoslavia', 'West Germany', 'East Germany', 'Socialist Federal Republic of Yugoslavia', 'Kingdom of Italy', 'Russian Empire', 'Serbia and Montenegro'}
@@ -290,8 +347,7 @@ def build(cache, root=None):
         if names:
             row['state'] = min(names, key=lambda name: (len(name), name))
             row['state'] = STATE_NAMES.get(row['state'], row['state'])  # several matches are usually a region and its province; the short name reads best
-        text = ' '.join([row['name'], row.get('desc', '')] + kinds[qid]).lower()
-        found = [name for name, pattern in TYPES if re.search(pattern, text, re.I)]
+        found = types_of(row, kinds[qid])
         if found:
             row['types'] = found
         row['links'] = ids.get(qid, 0)
@@ -314,6 +370,9 @@ def build(cache, root=None):
                 row['logo'] = {'file': f'{SHARD}/logos/{qid}.webp', 'source': meta['page'], 'credit': plain(meta.get('artist')) or 'Wikimedia Commons', 'license': meta['license'], 'licenseUrl': meta.get('licenseUrl')}
         result.append(row)
     infer_places(result)
+    old = os.path.join(root, 'world-about.json')
+    about = {**(json.load(open(old)) if os.path.exists(old) else {}), **{row['id']: row['about'] for row in result if 'about' in row}}
+    add_years(result, json.load(open(f'{cache}/years.json')) if os.path.exists(f'{cache}/years.json') else [], about)
     result.sort(key=lambda r: (-r['links'], r['name']))
     # A scheduled run that lost batches to rate limits must not shrink the published list.
     previous = os.path.join(root, 'world-festivals.json')
@@ -340,7 +399,7 @@ def build(cache, root=None):
 
 if __name__ == '__main__':
     if len(sys.argv) > 2:
-        {'fetch': fetch, 'kinds': fetch_kinds, 'states': fetch_states, 'build': build}[sys.argv[1]](sys.argv[2])
+        {'fetch': fetch, 'kinds': fetch_kinds, 'states': fetch_states, 'years': fetch_years, 'build': build}[sys.argv[1]](sys.argv[2])
     else:
         cache = sys.argv[1] if len(sys.argv) > 1 else '.cache/world-festivals'
         os.makedirs(cache, exist_ok=True)
