@@ -4,6 +4,7 @@
     python3 tools/extractors/world-festivals/extract.py fetch <cache-dir>   # query the sources (slow, polite)
     python3 tools/extractors/world-festivals/extract.py build <cache-dir>   # write data/world-festivals/
     python3 tools/extractors/world-festivals/extract.py kinds <cache-dir>   # refresh the classes used for festival types
+    python3 tools/extractors/world-festivals/extract.py states <cache-dir>  # refresh states and provinces
 
 Festivals are Wikidata items that are an instance of "film festival" (Q220505) or one of its
 common subclasses, excluding single editions. Only festivals with a name and a country are kept.
@@ -51,6 +52,20 @@ def fetch_kinds(cache, keys=None):
     json.dump(kinds, open(f'{cache}/kinds.json', 'w'))
 
 
+def fetch_states(cache, keys=None):
+    """State or province: the current first-level division (Q10864048) of the festival's country that holds its place."""
+    keys = keys or sorted(json.load(open(f'{cache}/ids.json')))
+    states = []
+    for i in range(0, len(keys), 300):
+        values = ' '.join('wd:' + key for key in keys[i:i + 300])
+        # The state's own country is checked in build(); joining on it here makes Wikidata time out.
+        states += sparql(f'''SELECT ?f ?stateLabel ?scLabel WHERE {{ VALUES ?f {{ {values} }} ?f wdt:P276|wdt:P131|wdt:P159 ?place .
+          ?place wdt:P131* ?state . ?state wdt:P31/wdt:P279* wd:Q10864048 . OPTIONAL {{ ?state wdt:P17 ?sc }} FILTER NOT EXISTS {{ ?state wdt:P576 [] }}
+          SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }} }}''')
+        time.sleep(0.5)
+    json.dump(states, open(f'{cache}/states.json', 'w'))
+
+
 def fetch(cache):
     os.makedirs(cache, exist_ok=True)
     ids = {value(b, 'f').rsplit('/', 1)[1]: int(value(b, 'links')) for b in sparql(
@@ -70,6 +85,7 @@ def fetch(cache):
             wiki[value(b, 'f').rsplit('/', 1)[1]] = value(b, 't')
         time.sleep(0.5)
     json.dump(details, open(f'{cache}/details.json', 'w'))
+    fetch_states(cache, keys)
     fetch_kinds(cache, keys)
     json.dump(wiki, open(f'{cache}/enwiki.json', 'w'))
     json.dump(sparql('SELECT ?l ?c WHERE { ?k wdt:P31 wd:Q6256 ; wdt:P625 ?c ; rdfs:label ?l . FILTER(LANG(?l)="en") }'), open(f'{cache}/countries.json', 'w'))
@@ -169,6 +185,39 @@ def to_webp(source, target):
         print('skip logo', source, error, file=sys.stderr)
 
 
+def infer_places(rows):
+    """Fill state (and city) from a city or state named in the festival's own name or description, using places other festivals in the same country already have."""
+    votes = collections.defaultdict(collections.Counter)
+    states = collections.defaultdict(set)
+    for row in rows:
+        if row.get('state'):
+            states[row['country']].add(row['state'])
+            if row.get('city') and row['city'] != row['state']:
+                votes[(row['country'], row['city'])][row['state']] += 1
+    cities = collections.defaultdict(dict)
+    for (country, city), counter in votes.items():
+        state, count = counter.most_common(1)[0]
+        if len(city) > 3 and count >= 2 and count >= 0.8 * sum(counter.values()):
+            cities[country][city] = state
+    found = 0
+    for row in rows:
+        if row.get('state'):
+            continue
+        text = row['name'] + ' ' + row.get('desc', '')
+        named = lambda place: re.search(r'(?<!\w)' + re.escape(place) + r'(?!\w)', text)
+        by_city = {city: state for city, state in cities[row['country']].items() if named(city)}
+        hits = set(by_city.values()) | {state for state in states[row['country']] if named(state)}
+        if len(hits) == 1:
+            row['state'] = hits.pop()
+            if not row.get('city') and len(by_city) == 1:
+                row['city'] = next(iter(by_city))
+            found += 1
+    return found
+
+
+STATE_NAMES = {'National Capital Territory of Delhi': 'Delhi'}  # the name people search for
+
+
 FORMER = {'Czechoslovakia', 'Soviet Union', 'Yugoslavia', 'West Germany', 'East Germany', 'Socialist Federal Republic of Yugoslavia', 'Kingdom of Italy', 'Russian Empire', 'Serbia and Montenegro'}
 
 
@@ -200,6 +249,12 @@ def build(cache, root=None):
     kinds = collections.defaultdict(list)
     for b in json.load(open(f'{cache}/kinds.json')):
         kinds[value(b, 'f').rsplit('/', 1)[1]].append(value(b, 'kLabel') or '')
+    states = collections.defaultdict(set)
+    if os.path.exists(f'{cache}/states.json'):
+        for b in json.load(open(f'{cache}/states.json')):
+            label = value(b, 'stateLabel')
+            if label and not re.fullmatch(r'Q\d+', label):
+                states[value(b, 'f').rsplit('/', 1)[1]].add((label, value(b, 'scLabel')))
     festivals = {}
     # Sorted so that festivals with several places or countries pick the same one on every run.
     for b in sorted(json.load(open(f'{cache}/details.json')), key=lambda b: json.dumps(b, sort_keys=True)):
@@ -229,6 +284,12 @@ def build(cache, root=None):
         if not row['ll']:
             del row['ll']
         row['region'] = region(row['country'])
+        if row.get('city') == row['country']:
+            del row['city']  # Wikidata often gives the country as the place
+        names = {label for label, country in states[qid] if country == row['country']}
+        if names:
+            row['state'] = min(names, key=lambda name: (len(name), name))
+            row['state'] = STATE_NAMES.get(row['state'], row['state'])  # several matches are usually a region and its province; the short name reads best
         text = ' '.join([row['name'], row.get('desc', '')] + kinds[qid]).lower()
         found = [name for name, pattern in TYPES if re.search(pattern, text, re.I)]
         if found:
@@ -250,6 +311,7 @@ def build(cache, root=None):
             if os.path.exists(target):
                 row['logo'] = {'file': f'{SHARD}/logos/{qid}.webp', 'source': meta['page'], 'credit': plain(meta.get('artist')) or 'Wikimedia Commons', 'license': meta['license'], 'licenseUrl': meta.get('licenseUrl')}
         result.append(row)
+    infer_places(result)
     result.sort(key=lambda r: (-r['links'], r['name']))
     # A scheduled run that lost batches to rate limits must not shrink the published list.
     previous = os.path.join(root, 'world-festivals.json')
@@ -276,7 +338,7 @@ def build(cache, root=None):
 
 if __name__ == '__main__':
     if len(sys.argv) > 2:
-        {'fetch': fetch, 'kinds': fetch_kinds, 'build': build}[sys.argv[1]](sys.argv[2])
+        {'fetch': fetch, 'kinds': fetch_kinds, 'states': fetch_states, 'build': build}[sys.argv[1]](sys.argv[2])
     else:
         cache = sys.argv[1] if len(sys.argv) > 1 else '.cache/world-festivals'
         os.makedirs(cache, exist_ok=True)
