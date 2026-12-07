@@ -162,9 +162,12 @@ async function start() {
     const byName = new Map(ranked.map(record => [key(record.name), record]));
     const byHost = new Map(ranked.filter(record => record.url).map(record => [host(record.url), record]));
     const extra = [];
+    const byId = new Map(rows.map(record => [record.id, record]));
     for (const hand of handWorld) {
-      const found = byName.get(key(hand.name)) || byHost.get(host(hand.url));
-      if (found) Object.assign(found, { short: hand.short, month: hand.month, city: found.city || hand.city, editions: hand.editions });
+      const found = byId.get(hand.wikidata) || byName.get(key(hand.name)) || byHost.get(host(hand.url));
+      // A hand entry that names its Wikidata item corrects that row's place and link (Wikidata put Addis IFF in Addis, Louisiana).
+      const fixes = hand.wikidata ? Object.fromEntries(['city', 'state', 'lat', 'lon', 'wiki'].filter(field => field in hand).map(field => [field, hand[field]])) : {};
+      if (found) Object.assign(found, { short: hand.short, month: hand.month, city: found.city || hand.city, editions: hand.editions }, fixes);
       else extra.push(hand);
     }
     worldFestivals = [...extra, ...rows].sort((a, b) => (b.links || 0) - (a.links || 0));
