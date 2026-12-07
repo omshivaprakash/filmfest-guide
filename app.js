@@ -13,11 +13,12 @@ const searchTabs = { films: 'Films', people: 'People', awards: 'Awards' };
 // Explore, like LitFest's: maps and research views across every festival.
 // Home tabs: one pane of the home page each, so home fits one screen; #<key> links to a pane.
 const homeTabs = { overview: 'Overview', now: 'On now', festivals: 'Festivals', explore: 'Explore', numbers: 'Numbers', notable: 'Notable festivals', winners: 'Winners', data: 'Data' };
-const exploreTabs = { map: 'Map', calendar: 'Calendar', languages: 'Languages', roles: 'Roles', impact: 'Award impact', across: 'Across festivals', world: 'World festivals' };
+const exploreTabs = { map: 'Map', calendar: 'Calendar', languages: 'Languages', roles: 'Roles', impact: 'Award impact', across: 'Across festivals', world: 'World festivals', past: 'No longer held' };
 const ROLES = ['Director', 'Writer', 'Actor', 'Producer', 'Cinematographer', 'Editor', 'Composer', 'Sound'];
-const listViews = ['films', 'people', 'awards', 'years', 'across', 'world'];
+const listViews = ['films', 'people', 'awards', 'years', 'across', 'world', 'past'];
 const exploreViews = ['map', 'languages', 'roles', 'impact'];
 const UNLISTED = 'Format unlisted';
+const UNTYPED = 'No type recorded';
 // Guide festivals whose Wikidata place is a venue, a wrong province or missing: [city, state or province].
 // Wikidata files these as film festivals, but each is already covered: the Venice Biennale (Q205751) is the arts body whose film festival is the guide's Venice.
 const NOT_SEPARATE = new Set(['Q205751']);
@@ -32,6 +33,7 @@ const placeOf = record => unique([record.city, record.state, record.country].fil
 const statusOf = record => (['defunct', 'hiatus'].includes(record.status) ? record.status : /biennial/i.test(record.every || '') || /(odd|even) years/.test(record.month || '') ? 'biennial' : 'active');
 const isHeld = record => !['defunct', 'hiatus'].includes(record.status);
 const statusText = record => ({ defunct: `No longer held${record.ended ? ` (ended ${record.ended})` : ''}`, hiatus: `On hiatus${record.ended ? ` since ${record.ended}` : ''}`, biennial: 'Held every two years' })[statusOf(record)];
+const lifespan = record => (record.since && record.ended ? (record.since === record.ended ? String(record.since) : `${record.since}–${record.ended}`) : record.ended ? `ended ${record.ended}` : '');
 let festivalId = '';
 let view = 'home';
 let homeTab = 'overview';
@@ -186,7 +188,7 @@ async function start() {
     }
     worldFestivals = [...extra, ...rows].sort((a, b) => (b.links || 0) - (a.links || 0));
     regions = unique(worldFestivals.map(record => record.region)).sort();
-    if (['home', 'world', 'map', 'calendar'].includes(view)) render();
+    if (['home', 'world', 'past', 'map', 'calendar'].includes(view)) render();
   }).catch(error => console.warn('World festivals unavailable', error));
   const allRoles = unique([...people.values()].flat().map(record => record.role)).sort();
   const ON_YOUTUBE = 'On YouTube';
@@ -292,6 +294,7 @@ async function start() {
   }
   hintScroll(byId('festival-strip'));
   hintScroll(byId('tabs'));
+  hintScroll(byId('past-types'));
   hintScroll(document.querySelector('#home .body'), true);
 
   // Detail sheet
@@ -621,7 +624,7 @@ async function start() {
   let aboutTexts;
   const worldAbout = () => (aboutTexts ||= Promise.all([optional('data/world-festivals/world-about.json'), optional('data/enrich/about.json')]).then(([english, other]) => ({ ...other?.festivals, ...english })));
   function showWorld(record) {
-    open(record.name, `${record.region} · Work in progress`);
+    open(record.name, `${record.region} · ${isHeld(record) ? 'Work in progress' : 'No longer held'}`);
     if (record.logo) {
       const img = element('img', '', 'wlogo');
       img.src = record.logo.file;
@@ -629,7 +632,7 @@ async function start() {
       content.append(img);
     }
     const place = placeOf(record);
-    const facts = [place + (record.approx ? ' (map position approximate)' : ''), record.since && `since ${record.since}`, isHeld(record) && statusOf(record) !== 'biennial' && record.every, isHeld(record) && record.month && `usually ${record.month}`, record.langs && `in ${record.langs.join(', ')}`].filter(Boolean).join(' · ');
+    const facts = [place + (record.approx ? ' (map position approximate)' : ''), isHeld(record) ? record.since && `since ${record.since}` : lifespan(record), isHeld(record) && statusOf(record) !== 'biennial' && record.every, isHeld(record) && record.month && `usually ${record.month}`, record.langs && `in ${record.langs.join(', ')}`].filter(Boolean).join(' · ');
     if (record.fiapf) content.append(element('p', record.fiapf === 'A-list' ? 'FIAPF A-list festival' : 'FIAPF accredited', 'tag'));
     if (record.types) content.append(element('p', `Type: ${record.types.join(', ')}`, 'meta'));
     if (statusText(record)) content.append(element('p', statusText(record), `tag ${statusOf(record)}`));
@@ -644,10 +647,10 @@ async function start() {
       about.textContent = text.text || text;
       if (text.lang) about.lang = text.lang;
     });
-    content.append(element('p', 'Listed so we can plan its import. Films, people and past editions will be added from its official catalogues.', 'meta'));
+    content.append(element('p', isHeld(record) ? 'Listed so we can plan its import. Films, people and past editions will be added from its official catalogues.' : 'Kept in the archive of festivals no longer held. The years come from Wikidata; the sources below have the full story.', 'meta'));
     list('Sources', [
       ...(Array.isArray(record.editions) ? record.editions : []).filter(event => event.datesSource).map(event => source(event.datesSource, `${event.year} dates`)),
-      record.url && source(record.url, 'Official festival website'),
+      record.url && source(record.url, isHeld(record) ? 'Official festival website' : 'Former festival website (may be offline)'),
       record.wiki && source(record.wiki, /^https:\/\/en\./.test(record.wiki) ? 'Wikipedia' : `Wikipedia (${record.wiki.split('//')[1].split('.')[0]})`),
       /^Q\d+$/.test(record.id) && source(`https://www.wikidata.org/wiki/${record.id}`, 'Wikidata')
     ].filter(Boolean));
@@ -905,21 +908,39 @@ async function start() {
     open('Archive documents', 'Servants of Knowledge · Internet Archive');
     list('Sources', documents.map(doc => source(doc.url, doc.label)));
   });
+  const pastFestivals = () => worldFestivals.filter(record => !isHeld(record)).sort((a, b) => (b.ended || 0) - (a.ended || 0) || (b.links || 0) - (a.links || 0));
+  // Wikidata's short description, unless it only says "film festival" or repeats the place.
+  const knownFor = record => (record.desc && !/^(annual )?(film )?festival( (held )?in [^,]+(, [^,]+)?)?$/i.test(record.desc) ? record.desc : '');
+  // Category guide for the archive: one chip per festival type, with counts, plus festivals with no type on record.
+  function pastTypes(pool) {
+    const strip = byId('past-types');
+    const types = [...tally(pool, record => record.types || []), [UNTYPED, pool.filter(record => !record.types?.length).length]];
+    options(kind, types.map(([name, count]) => [name, `${name} (${number(count)})`]), 'All types');  // kind stays hidden here; the chips drive it
+    strip.querySelectorAll('.fchip').forEach(chip => chip.remove());
+    strip.append(...[['', pool.length], ...types].map(([name, count]) => {
+      const chip = button(`${name || 'All'} (${number(count)})`, 'fchip', () => { kind.value = name; renderList(); });
+      chip.setAttribute('aria-pressed', String(kind.value === name));
+      return chip;
+    }));
+    const typed = pool.filter(record => record.types?.length).length;
+    byId('past-note').textContent = `${number(pool.length)} festivals that Wikidata records as ended. Years come from Wikidata; ${number(pool.length - typed)} have no type on record, so they sit under “${UNTYPED}”.`;
+  }
   function renderList() {
     const selected = festivalMap.get(festivalId);
     const visibleFestivals = selected ? [selected] : festivals;
     const years = unique(visibleFestivals.flatMap(record => record.editions.map(event => event.year))).sort((a, b) => b - a);
     options(edition, years.map(year => [year, String(year)]), 'All editions');
-    edition.parentElement.hidden = view === 'years' || view === 'world';
-    const hasFacet = ['films', 'people', 'world'].includes(view);
+    edition.parentElement.hidden = ['years', 'world', 'past'].includes(view);
+    const hasFacet = ['films', 'people', 'world', 'past'].includes(view);
     byId('facet-label').hidden = !hasFacet;
     byId('kind-label').hidden = view !== 'world';
-    for (const label of document.querySelectorAll('.srow .place')) label.hidden = view !== 'world';
+    byId('past-types').hidden = byId('past-note').hidden = view !== 'past';
+    for (const label of document.querySelectorAll('.srow .place')) label.hidden = !['world', 'past'].includes(view);
     if (view === 'world') options(kind, tally(worldFestivals, record => record.types || []).map(([name, count]) => [name, `${name} (${number(count)})`]), 'All types');
-    const facetSetup = { people: ['Role', allRoles, 'All roles'], world: ['Region', regions, 'All regions'] }[view] || ['Format', formats, 'All formats'];
+    const facetSetup = { people: ['Role', allRoles, 'All roles'], world: ['Region', regions, 'All regions'], past: ['Region', unique(pastFestivals().map(record => record.region)).sort(), 'All regions'] }[view] || ['Format', formats, 'All formats'];
     byId('facet-caption').textContent = facetSetup[0];
     options(facet, facetSetup[1].map(value => [value, value]), facetSetup[2]);
-    search.placeholder = { films: 'Search titles, names, languages, countries…', people: 'Search people, roles, films…', awards: 'Search awards, winners, films…', years: 'Search years…', across: 'Search people, films…', world: 'Search festivals, cities, states, countries…' }[view];
+    search.placeholder = { films: 'Search titles, names, languages, countries…', people: 'Search people, roles, films…', awards: 'Search awards, winners, films…', years: 'Search years…', across: 'Search people, films…', world: 'Search festivals, cities, states, countries…', past: 'Search festivals no longer held…' }[view];
 
     const editionRecord = selected?.editions.find(event => event.year === Number(edition.value));
     const note = byId('edition-note');
@@ -937,9 +958,12 @@ async function start() {
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const match = values => query.every(term => normalize(values.flat(Infinity).filter(Boolean).join(' ')).includes(term));
     const matchesEdition = record => (!festivalId || record.festival === festivalId) && (!edition.value || record.year === Number(edition.value));
-    if (view === 'world') {
+    if (view === 'world' || view === 'past') {
       // Guide festivals first, then the world list; country, state and city narrow each other.
-      const rows = [...festivals, ...worldFestivals].filter(record => (!facet.value || regionOf(record) === facet.value) && (!kind.value || record.types?.includes(kind.value)));
+      // The archive (past) is the festivals Wikidata records as ended, most recently ended first, grouped by type in a chip row.
+      const pool = view === 'past' ? pastFestivals() : [...festivals, ...worldFestivals];
+      if (view === 'past') pastTypes(pool);
+      const rows = pool.filter(record => (!facet.value || regionOf(record) === facet.value) && (!kind.value || (kind.value === UNTYPED ? !record.types?.length : record.types?.includes(kind.value))));
       const placeOptions = (select, keyOf, scoped, label) => options(select, tally(scoped, record => [keyOf(record)].filter(Boolean)).sort((a, b) => a[0].localeCompare(b[0])).map(([name, count]) => [name, `${name} (${number(count)})`]), label);
       placeOptions(country, record => record.country, rows, 'All countries');
       const inCountry = rows.filter(record => !country.value || record.country === country.value);
@@ -948,7 +972,9 @@ async function start() {
       placeOptions(city, cityOf, inState, 'All cities');
       items = inState.filter(record => (!city.value || cityOf(record) === city.value) && match([record.name, record.short, record.city, record.state, record.country, record.region, record.month, record.desc, record.types])).map(record => festivalMap.has(record.id)
         ? result(['In the guide', regionOf(record)].join(' · '), record.name, placeOf(record), () => go(record.id, 'discover'), initials(record.short || record.name), record.logo)
-        : result([record.region, record.types?.[0], record.since && `since ${record.since}`, !isHeld(record) && statusText(record)].filter(Boolean).join(' · '), record.name, [placeOf(record), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
+        : view === 'past'
+          ? result([(kind.value !== UNTYPED && kind.value) || record.types?.[0] || record.region, lifespan(record)].filter(Boolean).join(' · '), record.name, [placeOf(record), knownFor(record)].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo)
+          : result([record.region, record.types?.[0], record.since && `since ${record.since}`, !isHeld(record) && statusText(record)].filter(Boolean).join(' · '), record.name, [placeOf(record), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
     } else if (view === 'across') {
       // Research view: people who return across festivals or editions, most widely travelled first.
       items = [...people].map(([name, credits]) => {
