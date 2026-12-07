@@ -27,6 +27,11 @@ const regionOf = record => (record.country === 'India' ? 'India' : record.region
 // A place given only as its state (Kerala, Colorado) is not offered as a city; city-states are found under State.
 const cityOf = record => (record.city !== record.state ? record.city : '');
 const placeOf = record => unique([record.city, record.state, record.country].filter(Boolean)).join(', ');
+// status from the world-festivals extractor (defunct, hiatus); biennial comes from the enrich extractor's frequency.
+// (Hand-listed records use status for "wip", so only these two values count.)
+const statusOf = record => (['defunct', 'hiatus'].includes(record.status) ? record.status : /biennial/i.test(record.every || '') || /(odd|even) years/.test(record.month || '') ? 'biennial' : 'active');
+const isHeld = record => !['defunct', 'hiatus'].includes(record.status);
+const statusText = record => ({ defunct: `No longer held${record.ended ? ` (ended ${record.ended})` : ''}`, hiatus: `On hiatus${record.ended ? ` since ${record.ended}` : ''}`, biennial: 'Held every two years' })[statusOf(record)];
 let festivalId = '';
 let view = 'home';
 let homeTab = 'overview';
@@ -117,6 +122,13 @@ async function start() {
   films.push(...(announced?.films || []));
   const imported = new Set(festivals.flatMap(record => [record.id, record.wikidata]).filter(Boolean));
   const handWorld = allHand.filter(record => !imported.has(record.id));
+  // Acronyms several festivals share (CIFF is Chennai and Cairo): a bare one gets its city wherever it collides.
+  const byAcronym = new Map();
+  for (const record of [...festivals, ...handWorld]) if (record.short) byAcronym.set(record.short.split(' ')[0], [...(byAcronym.get(record.short.split(' ')[0]) || []), record]);
+  for (const group of byAcronym.values()) if (group.length > 1) for (const record of group) {
+    const city = GUIDE_PLACES[record.id]?.[0] || allHand.find(hand => hand.id === record.id)?.city || record.city;
+    if (!record.short.includes(' ') && city) record.short += ` ${city}`;
+  }
   const links = (await linksLoad).films;
   for (const film of films) {
     film.title = tidyTitle(film.title);
@@ -156,7 +168,7 @@ async function start() {
     for (const record of festivals) {
       const match = wikidataRows.get(record.wikidata || record.id);
       const [placeCity, placeState] = GUIDE_PLACES[record.id] || [match?.city || record.city, match?.state];
-      Object.assign(record, { city: placeCity, state: placeState, country: record.country || match?.country });
+      Object.assign(record, { city: placeCity, state: placeState, country: record.country || match?.country, since: record.since || match?.since });
     }
     const rows = data.festivals.filter(record => !imported.has(record.id) && !NOT_SEPARATE.has(record.id) && !guideNames.has(key(record.name.replace(/\(.*?\)/g, '')))).map(({ ll, ...record }) => ({ ...record, lon: ll[0], lat: ll[1] }));
     // Wikidata has thin duplicates of some festivals (two "Tampere Film Festival" items): the best-linked one wins.
@@ -188,7 +200,7 @@ async function start() {
   function calendarEntries() {
     if (calendar?.from !== worldFestivals) calendar = { from: worldFestivals, entries: [
       ...festivals.map(record => ({ record, guide: true, when: festivalWhen({ month: handMonth.get(record.id), ...record }) })),
-      ...worldFestivals.map(record => ({ record, when: festivalWhen(record) }))
+      ...worldFestivals.filter(isHeld).map(record => ({ record, when: festivalWhen(record) }))
     ].filter(entry => entry.when) };
     return calendar.entries;
   }
@@ -486,7 +498,7 @@ async function start() {
     const stats = [];
     // Festival of the month: the best-known hand-listed festival usually held this month (worldFestivals is sorted by Wikipedia links).
     const month = new Date().toLocaleString('en-GB', { month: 'long' });
-    const thisMonth = worldFestivals.filter(record => record.month?.includes(month));
+    const thisMonth = worldFestivals.filter(record => isHeld(record) && record.month?.includes(month));
     if (thisMonth.length) {
       const [pick, ...others] = thisMonth;
       const card = button('', 'fom', () => showWorld(pick));
@@ -500,17 +512,17 @@ async function start() {
     const types = tally(worldFestivals, record => record.types || []);
     if (types.length) stats.push(panel(`Festivals by type · ${types.length} types`, ...barList(types.slice(0, 8).map(([name, count]) => [name, count, () => worldWith(kind, name)]))));
     const decades = new Map();
-    for (const record of worldFestivals) if (record.since) {
-      const decade = Math.max(1940, Math.floor(record.since / 10) * 10);
+    for (const record of [...festivals, ...worldFestivals]) if (record.since) {
+      const decade = Math.max(1930, Math.floor(record.since / 10) * 10);
       decades.set(decade, (decades.get(decade) || 0) + 1);
     }
     if (decades.size > 1) {
       const peak = Math.max(...decades.values());
       const bars = element('div', '', 'bars');
-      for (let decade = 1940; decade <= Math.max(...decades.keys()); decade += 10) {
+      for (let decade = 1930; decade <= Math.max(...decades.keys()); decade += 10) {
         const count = decades.get(decade) || 0;
         const bar = element('div');
-        bar.title = `${decade === 1940 ? '1940s and earlier' : `${decade}s`}: ${number(count)} festivals founded`;
+        bar.title = `${decade === 1930 ? '1930s and earlier' : `${decade}s`}: ${number(count)} festivals founded`;
         const fill = element('i');
         fill.style.height = `${Math.round((count / peak) * 100)}%`;
         bar.append(fill, element('small', `'${String(decade).slice(2)}s`));
@@ -521,7 +533,7 @@ async function start() {
     const byCountry = tally(worldFestivals, record => [record.country]);
     if (byCountry.length) stats.push(panel(`Top countries · ${byCountry.length} in all`, ...barList(byCountry.slice(0, 8).map(([name, count]) => [name, count, () => worldWith(country, name)]))));
     byId('home-stats').replaceChildren(...stats);
-    const notable = worldFestivals.filter(record => record.logo).slice(0, 12);
+    const notable = worldFestivals.filter(record => record.logo && isHeld(record)).slice(0, 12);
     byId('home-logos').previousElementSibling.hidden = !notable.length;
     byId('home-logos').replaceChildren(...notable.map(record => {
       const tile = button('', 'logo', () => showWorld(record));
@@ -617,9 +629,10 @@ async function start() {
       content.append(img);
     }
     const place = placeOf(record);
-    const facts = [place + (record.approx ? ' (map position approximate)' : ''), record.since && `since ${record.since}`, record.every, record.month && `usually ${record.month}`, record.langs && `in ${record.langs.join(', ')}`].filter(Boolean).join(' · ');
+    const facts = [place + (record.approx ? ' (map position approximate)' : ''), record.since && `since ${record.since}`, isHeld(record) && statusOf(record) !== 'biennial' && record.every, isHeld(record) && record.month && `usually ${record.month}`, record.langs && `in ${record.langs.join(', ')}`].filter(Boolean).join(' · ');
     if (record.fiapf) content.append(element('p', record.fiapf === 'A-list' ? 'FIAPF A-list festival' : 'FIAPF accredited', 'tag'));
     if (record.types) content.append(element('p', `Type: ${record.types.join(', ')}`, 'meta'));
+    if (statusText(record)) content.append(element('p', statusText(record), `tag ${statusOf(record)}`));
     content.append(element('p', facts, 'meta'));
     const when = whenOf(record);
     if (when) content.append(whenBadge(when));
@@ -935,7 +948,7 @@ async function start() {
       placeOptions(city, cityOf, inState, 'All cities');
       items = inState.filter(record => (!city.value || cityOf(record) === city.value) && match([record.name, record.short, record.city, record.state, record.country, record.region, record.month, record.desc, record.types])).map(record => festivalMap.has(record.id)
         ? result(['In the guide', regionOf(record)].join(' · '), record.name, placeOf(record), () => go(record.id, 'discover'), initials(record.short || record.name), record.logo)
-        : result([record.region, record.types?.[0], record.since && `since ${record.since}`].filter(Boolean).join(' · '), record.name, [placeOf(record), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
+        : result([record.region, record.types?.[0], record.since && `since ${record.since}`, !isHeld(record) && statusText(record)].filter(Boolean).join(' · '), record.name, [placeOf(record), record.month].filter(Boolean).join(' · '), () => showWorld(record), initials(record.short || record.name), record.logo));
     } else if (view === 'across') {
       // Research view: people who return across festivals or editions, most widely travelled first.
       items = [...people].map(([name, credits]) => {

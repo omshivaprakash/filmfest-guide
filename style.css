@@ -125,6 +125,7 @@ dialog h3 { margin: 16px 0 4px; font-size: 11px; letter-spacing: .06em; text-tra
 dialog p { margin: 0 0 6px; }
 dialog ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 dialog .tag { white-space: normal; }
+dialog .tag.defunct, dialog .tag.hiatus { color: var(--muted); }
 .close { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--surface); font-size: 17px; }
 .source, .credit-link { padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: none; text-align: left; }
 .source:hover, .credit-link:hover { text-decoration: underline; text-underline-offset: 3px; }
