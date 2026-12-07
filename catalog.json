@@ -90443,7 +90443,7 @@
       "region": "India",
       "lat": 18.52,
       "lon": 73.86,
-      "month": "January",
+      "month": "January–February",
       "status": "wip",
       "url": "https://www.piffindia.com"
     },
@@ -91327,7 +91327,9 @@
       "lon": -118.33,
       "month": "October",
       "status": "wip",
-      "url": "https://www.afi.com/afifest"
+      "url": "https://www.afi.com/afifest",
+      "wikidata": "Q9137094",
+      "wiki": "https://en.wikipedia.org/wiki/AFI_Fest"
     },
     {
       "id": "truefalse",
@@ -91367,6 +91369,101 @@
       "month": "May",
       "status": "wip",
       "url": "https://www.indiahabitat.org"
+    },
+    {
+      "id": "addisiff",
+      "wikidata": "Q113549279",
+      "name": "Addis International Film Festival",
+      "short": "AIFF",
+      "city": "Addis Ababa",
+      "country": "Ethiopia",
+      "region": "Africa",
+      "lat": 9.03,
+      "lon": 38.74,
+      "month": "April–May",
+      "status": "wip",
+      "url": "https://addisfilmfestival.org"
+    },
+    {
+      "id": "tbilisiiff",
+      "wikidata": "Q1507614",
+      "name": "Tbilisi International Film Festival",
+      "short": "Tbilisi IFF",
+      "city": "Tbilisi",
+      "country": "Georgia",
+      "region": "Europe",
+      "lat": 41.72,
+      "lon": 44.79,
+      "month": "November–December",
+      "status": "wip",
+      "url": "https://www.tbilisifilmfestival.ge"
+    },
+    {
+      "id": "ttff",
+      "wikidata": "Q125609182",
+      "name": "trinidad+tobago film festival",
+      "short": "ttff",
+      "city": "Port of Spain",
+      "country": "Trinidad and Tobago",
+      "region": "Latin America",
+      "lat": 10.66,
+      "lon": -61.51,
+      "month": "September",
+      "status": "wip",
+      "url": "https://ttfilmfestival.com"
+    },
+    {
+      "id": "bahamasiff",
+      "wikidata": "Q4842341",
+      "name": "Bahamas International Film Festival",
+      "short": "BIFF Bahamas",
+      "city": "Nassau",
+      "country": "The Bahamas",
+      "region": "Latin America",
+      "lat": 25.08,
+      "lon": -77.34,
+      "month": "December",
+      "status": "wip",
+      "url": "https://www.bintlfilmfest.com"
+    },
+    {
+      "id": "oneworld",
+      "wikidata": "Q2597524",
+      "name": "One World International Human Rights Documentary Film Festival",
+      "short": "One World",
+      "city": "Prague",
+      "country": "Czech Republic",
+      "region": "Europe",
+      "lat": 50.08,
+      "lon": 14.42,
+      "month": "March",
+      "status": "wip",
+      "url": "https://www.oneworld.cz"
+    },
+    {
+      "id": "haniff",
+      "wikidata": "Q28197249",
+      "name": "Hanoi International Film Festival",
+      "short": "HANIFF",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "region": "Asia",
+      "lat": 21.02,
+      "lon": 105.84,
+      "month": "October–November",
+      "status": "wip"
+    },
+    {
+      "id": "tashkentiff",
+      "name": "Tashkent International Film Festival",
+      "short": "Tashkent IFF",
+      "city": "Tashkent",
+      "country": "Uzbekistan",
+      "region": "Asia",
+      "lat": 41.31,
+      "lon": 69.28,
+      "month": "September",
+      "status": "wip"
     }
   ]
 }

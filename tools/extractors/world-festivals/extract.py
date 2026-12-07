@@ -286,7 +286,7 @@ def build(cache, root=None):
         row['region'] = region(row['country'])
         if row.get('city') == row['country']:
             del row['city']  # Wikidata often gives the country as the place
-        names = {label for label, country in states[qid] if country == row['country']}
+        names = {label for label, country in states[qid] if country == row['country'] and label != row['country']}  # Georgia the country also matches as its own "state"
         if names:
             row['state'] = min(names, key=lambda name: (len(name), name))
             row['state'] = STATE_NAMES.get(row['state'], row['state'])  # several matches are usually a region and its province; the short name reads best
@@ -296,7 +296,9 @@ def build(cache, root=None):
             row['types'] = found
         row['links'] = ids.get(qid, 0)
         page = wp.get(qid, {})
-        if page.get('extract'):
+        if page.get('title') and page['title'] in (row.get('city'), row['country']):
+            pass  # the sitelink redirects to the host city's article (Tbilisi IFF), which is not about the festival
+        elif page.get('extract'):
             row['about'] = page['extract'].strip()
             row['wiki'] = 'https://en.wikipedia.org/wiki/' + urllib.parse.quote((page.get('title') or wiki[qid]).replace(' ', '_'))
         elif qid in wiki:
