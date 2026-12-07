@@ -46,6 +46,7 @@ On Bengaluru, **Archive documents** opens the Internet Archive scans of catalogu
 | **Languages** | Every language named in the catalogues. Tap one for its films |
 | **Across festivals** | People and films that appear at more than one festival or edition |
 | **World festivals** | About 8,100 festivals worldwide. Search by name, city or country, filter by **region** and **type**. Tap one for its description, founding year, official site, Wikipedia article and logo credit |
+| **No longer held** | An archive of the festivals Wikidata records as ended (167 so far), most recently ended first. Chips along the top group them by type (short film, LGBTQ+, experimental, environment and more); country, state, city and region narrow the list. Each card shows the years it ran; tap one for its Wikipedia summary and sources. Most of these festivals have no type on record, so they sit under **No type recorded** |
 
 ## Tips
 

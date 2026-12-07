@@ -296,3 +296,6 @@ dialog .when { margin: 0 0 8px; }
 #home .body { scrollbar-width: thin; }
 #home .body[data-more="down"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
 .fb-l > .more.prev { margin-right: -40px; } .fb-l > .more.next { margin-left: -40px; } /* cancel the strip's 6px gap */
+.pastchips { flex: 0 0 auto; margin-top: 8px; }
+.pastchips[hidden], .pastnote[hidden] { display: none; }
+.pastnote { flex: 0 0 auto; margin: 6px 0 0; font-size: 12px; }
