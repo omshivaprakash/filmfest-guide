@@ -62,6 +62,15 @@ if (existsSync(enrichFilms)) {
     assert.ok(/^Q\d+$/.test(extra.wikidata), `enrich film ${id}`);
     if (extra.poster) assert.ok(existsSync(new URL(`./${extra.poster.file}`, import.meta.url)) && extra.poster.license && new URL(extra.poster.source).protocol === 'https:', `${id} poster needs a file and licence`);
   }
+  // One record per film per edition. A warning, not a failure: enrich can name a film's Wikidata id before the next shard run merges the rows.
+  const extras = JSON.parse(readFileSync(enrichFilms)).films;
+  const seen = new Map();
+  for (const film of films) {
+    const qid = film.wikidata || extras[film.id]?.wikidata;
+    const key = qid && `${film.festival} ${film.year} ${qid}`;
+    if (key && seen.has(key)) console.warn(`Duplicate film in one edition: ${seen.get(key)} and ${film.id} (merged on the next extractor run)`);
+    else if (key) seen.set(key, film.id);
+  }
 }
 // Data freshness: every source needs an id and label; a date, if given here or in its shard's stamp, must parse.
 const { sources } = JSON.parse(readFileSync(new URL('./sync.json', import.meta.url)));

@@ -19,6 +19,8 @@ const listViews = ['films', 'people', 'awards', 'years', 'across', 'world'];
 const exploreViews = ['map', 'languages', 'roles', 'impact'];
 const UNLISTED = 'Format unlisted';
 // Guide festivals whose Wikidata place is a venue, a wrong province or missing: [city, state or province].
+// Wikidata files these as film festivals, but each is already covered: the Venice Biennale (Q205751) is the arts body whose film festival is the guide's Venice.
+const NOT_SEPARATE = new Set(['Q205751']);
 const GUIDE_PLACES = { biffes: ['Bengaluru', 'Karnataka'], iffi: ['Panaji', 'Goa'], iffk: ['Thiruvananthapuram', 'Kerala'], idsffk: ['Thiruvananthapuram', 'Kerala'], jagran: ['New Delhi', 'Delhi'], kiff: ['Kolkata', 'West Bengal'], cairo: ['Cairo', 'Cairo Governorate'], goteborg: ['Gothenburg', 'Västra Götaland County'], sff: ['Sydney', 'New South Wales'], tiff: ['Toronto', 'Ontario'], sundance: ['Park City', 'Utah'] };
 // Indian guide festivals keep their state in region; the world list's region for them is India.
 const regionOf = record => (record.country === 'India' ? 'India' : record.region);
@@ -156,7 +158,7 @@ async function start() {
       const [placeCity, placeState] = GUIDE_PLACES[record.id] || [match?.city || record.city, match?.state];
       Object.assign(record, { city: placeCity, state: placeState, country: record.country || match?.country });
     }
-    const rows = data.festivals.filter(record => !imported.has(record.id) && !guideNames.has(key(record.name.replace(/\(.*?\)/g, '')))).map(({ ll, ...record }) => ({ ...record, lon: ll[0], lat: ll[1] }));
+    const rows = data.festivals.filter(record => !imported.has(record.id) && !NOT_SEPARATE.has(record.id) && !guideNames.has(key(record.name.replace(/\(.*?\)/g, '')))).map(({ ll, ...record }) => ({ ...record, lon: ll[0], lat: ll[1] }));
     // Wikidata has thin duplicates of some festivals (two "Tampere Film Festival" items): the best-linked one wins.
     const ranked = [...rows].sort((a, b) => (a.links || 0) - (b.links || 0));
     const byName = new Map(ranked.map(record => [key(record.name), record]));
